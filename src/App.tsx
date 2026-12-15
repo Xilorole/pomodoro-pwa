@@ -1,4 +1,5 @@
 import {useEffect, useEffectEvent, useState} from 'react';
+import {createPortal} from 'react-dom';
 import type {ToastContent} from './components/Toast';
 import {NEW_PRESET, segmentsOf, type Preset} from './core/plan';
 import {phasesOf, startSession, type Session} from './core/timer';
@@ -8,6 +9,7 @@ import {HomeScreen, type Arrival} from './screens/HomeScreen';
 import {RunScreen} from './screens/RunScreen';
 import {StopDialog} from './screens/StopDialog';
 import {clearSession, saveLibrary, saveSession, type Library} from './storage';
+import {useMiniWindow} from './useMiniWindow';
 import {useTimer} from './useTimer';
 
 type Screen = {name: 'home'; arrival?: Arrival} | {name: 'edit'; index: number | null} | {name: 'run'; session: Session};
@@ -87,7 +89,8 @@ type RunProps = {
 export function Run({session: {plan, timer: initial}, onExit}: RunProps) {
   const [segments] = useState(() => segmentsOf(plan));
   const [phases] = useState(() => phasesOf(segments));
-  const {timer, now, togglePause, prev, next} = useTimer(phases, initial, playCue);
+  const {mini, open} = useMiniWindow();
+  const {timer, now, togglePause, prev, next} = useTimer(phases, initial, mini ?? window, playCue);
   const [stopping, setStopping] = useState(false);
   const done = timer.status === 'done';
   useEffect(() => done ? undefined : keepAwake(), [done]);
@@ -102,24 +105,26 @@ export function Run({session: {plan, timer: initial}, onExit}: RunProps) {
     if (e.key === 'ArrowLeft') prev();
     else if (e.key === 'ArrowRight') next();
     // ボタンを選んでいるときの Space は、そのボタンを押す操作
-    else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) togglePause();
+    else if (e.key === ' ' && (e.target as Element).tagName !== 'BUTTON') togglePause();
   });
   useEffect(() => {
     const listen = (e: KeyboardEvent) => onKey(e);
-    document.addEventListener('keydown', listen);
-    return () => document.removeEventListener('keydown', listen);
-  }, []);
+    const documents = mini ? [document, mini.document] : [document];
+    documents.forEach(d => d.addEventListener('keydown', listen));
+    return () => documents.forEach(d => d.removeEventListener('keydown', listen));
+  }, [mini]);
   // READY と DONE では失うものがないので、警告せずに閉じる
   const index = done ? 0 : timer.index;
-  return (
+  const view = (onMini?: () => void) => (
     <>
       <RunScreen
-        segments={segments} timer={timer} now={now} onTogglePause={togglePause} onPrev={prev} onNext={next}
+        segments={segments} timer={timer} now={now} onTogglePause={togglePause} onPrev={prev} onNext={next} onMini={onMini}
         onClose={() => index ? setStopping(true) : onExit(done ? 'var(--done)' : 'var(--selected)')}
       />
       {stopping && index > 0 && <StopDialog onStop={() => onExit('var(--selected)', {plan, timer})} onKeepGoing={() => setStopping(false)} />}
     </>
   );
+  return <>{view(mini ? undefined : open)}{mini && createPortal(view(), mini.document.body)}</>;
 }
 
 /** 現在時刻。一定間隔と、画面に戻ったときに更新する */

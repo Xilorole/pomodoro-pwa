@@ -1,7 +1,8 @@
 import {useEffect, useRef, useState} from 'react';
 import {advance, cueBetween, skip, togglePause, type Cue, type Phase, type Snapshot, type Timer} from './core/timer';
 
-export function useTimer(phases: Phase[], initial: Timer, onCue: (cue: Cue) => void) {
+/** ticker は、時間を刻むのに使うウィンドウ。裏に回ったタブの setInterval は、ブラウザに間引かれる */
+export function useTimer(phases: Phase[], initial: Timer, ticker: Window, onCue: (cue: Cue) => void) {
   const [snapshot, setSnapshot] = useState<Snapshot>(() => {
     const now = Date.now();
     return {timer: advance(phases, initial, now), now};
@@ -19,9 +20,9 @@ export function useTimer(phases: Phase[], initial: Timer, onCue: (cue: Cue) => v
   const interval = snapshot.timer.status !== 'done' && snapshot.timer.index === 0 ? 10 : 50;
   useEffect(() => {
     if (done) return;
-    const id = setInterval(() => update((t, now) => advance(phases, t, now)), interval);
-    return () => clearInterval(id);
-  }, [done, interval]); // phases と onCue は、実行中に変わらない
+    const id = ticker.setInterval(() => update((t, now) => advance(phases, t, now)), interval);
+    return () => ticker.clearInterval(id);
+  }, [done, interval, ticker]); // phases と onCue は、実行中に変わらない
   return {
     ...snapshot,
     togglePause: () => update(togglePause),

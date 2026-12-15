@@ -12,10 +12,12 @@ type Props = Snapshot & {
   onPrev: () => void;
   onNext: () => void;
   onClose: () => void;
+  /** 常に手前に出る小窓を開く。開けないときは渡さない */
+  onMini?: () => void;
 };
 
 // READY の次だけ点が広がり、ほかの区間は即切り替える。減った部分は、同じ色の暗いトーンで見える
-export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, onClose}: Props) {
+export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, onClose, onMini}: Props) {
   const done = timer.status === 'done';
   const phase = done ? null : phasesOf(segments)[timer.index];
   const left = done ? 0 : leftMs(timer, now);
@@ -33,6 +35,7 @@ export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, 
         </div>
       )}
       <div className={s.status}>{phase ? <><span>{phase.kind} · </span>{mmss(Math.ceil(left / 1e3))}</> : 'Done'}</div>
+      {onMini && !done && <div className={s.mini}><IconButton icon="mini" label="Mini window" tone="overlay" onClick={onMini} /></div>}
       <div className={s.close}><IconButton icon="close" label="Stop" tone="overlay" onClick={onClose} /></div>
       <div className={s.foot}>
         {!done && (

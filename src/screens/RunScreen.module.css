@@ -11,17 +11,18 @@
 .fill { position: absolute; inset: 0 auto 0 0; background: var(--color); }
 .status { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 0; right: 0; text-align: center; text-transform: uppercase; }
 .close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; }
+.mini { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; }
 .foot { position: absolute; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .controls { display: flex; gap: 8px; }
 .progress { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 420px; }
 
 /* 文字とボタンが重なる大きさでは、縮めずに減らす。操作のボタンは、マウスを乗せるか Tab で選んだときだけ、時刻と入れ替える */
-@media (max-width: 219px), (max-height: 159px) {
+@media (max-width: 239px), (max-height: 159px) {
   .status { inset: 0; display: flex; align-items: center; justify-content: center; white-space: pre; }
   .ready .status, .count { display: none; }
   .foot { inset: 0; justify-content: flex-end; padding: 8px; }
   .close, .controls { position: absolute; inset: 0; align-items: center; justify-content: center; opacity: 0; }
-  .close { display: none; }
+  .mini, .close { display: none; }
   .done ~ .close { display: flex; }
   .run:hover :is(.close, .controls), .run:has(:focus-visible) :is(.close, .controls) { opacity: 1; }
   .run:hover :is(.status, .progress), .run:has(:focus-visible) :is(.status, .progress) { visibility: hidden; }

@@ -34,7 +34,7 @@ export const New: StoryObj = {render: () => <EditScreen title="New" initial={NEW
 
 const run = (timer: Timer): StoryObj => ({
   render: () => (
-    <RunScreen segments={segmentsOf(PRESETS[0])} timer={timer} now={NOW} onTogglePause={fn()} onPrev={fn()} onNext={fn()} onClose={fn()} />
+    <RunScreen segments={segmentsOf(PRESETS[0])} timer={timer} now={NOW} onTogglePause={fn()} onPrev={fn()} onNext={fn()} onClose={fn()} onMini={fn()} />
   ),
 });
 /** 音付きで READY から通して動かす。✕ で最初に戻る */

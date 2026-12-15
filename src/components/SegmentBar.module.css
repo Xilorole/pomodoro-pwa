@@ -1,7 +1,8 @@
-.bar { flex: 1; display: flex; gap: var(--bar-gap); }
+/* 区間が多いと隙間だけで幅を超えるので、隙間は合計で半分までにする */
+.bar { flex: 1; display: flex; gap: min(var(--bar-gap), 50% / var(--count)); }
 .plan { height: var(--plan-bar-height); }
 .progress { height: var(--progress-bar-height); }
-.bar i { flex: 1 1 0; min-width: 2px; overflow: hidden; }
+.bar i { flex: 1 1 0; overflow: hidden; }
 .work { background: var(--work); }
 .rest { background: var(--rest); }
 .track { border-radius: calc(var(--progress-bar-height) / 2); background: var(--track); }

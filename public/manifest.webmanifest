@@ -1,6 +1,6 @@
 {
-  "name": "インターバルタイマー",
-  "short_name": "タイマー",
+  "name": "Interval Timer",
+  "short_name": "Interval Timer",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

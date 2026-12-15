@@ -1,4 +1,4 @@
-# インターバルタイマー (PWA)
+# Interval Timer (PWA)
 
 Vite + React + TypeScript で作っています。
 

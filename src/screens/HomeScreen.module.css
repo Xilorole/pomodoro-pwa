@@ -1,4 +1,10 @@
 .list { display: flex; flex-direction: column; gap: var(--row-gap); }
+.removed { display: grid; animation: remove calc(var(--fold-time) * 1.5) ease-in-out forwards; }
+.removed > div { min-height: 0; overflow: hidden; }
+@keyframes remove {
+  from { grid-template-rows: 1fr; }
+  to { grid-template-rows: 0fr; margin-bottom: calc(var(--row-gap) * -1); opacity: 0; }
+}
 .add { min-height: 52px; padding: 0 16px; text-align: left; color: var(--dim); font-size: var(--text-s); font-weight: var(--weight-small); letter-spacing: var(--tracking); text-transform: uppercase; }
 .add:hover { color: #fff; }
 .toast { margin-bottom: 12px; }

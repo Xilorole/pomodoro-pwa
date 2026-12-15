@@ -33,6 +33,8 @@
   --open-time: 0.45s;
   --scrim: #000000b3; /* 停止の警告で画面を覆う黒 */
   --alert: #e0685e;
+  --alert-surface: #2b1c1c; /* --surface を赤に寄せた色 */
+  --alert-surface-hover: #3d2625;
   --cover-time: 0.15s;
   --band-time: 0.3s;
   --tracking: 0.04em;

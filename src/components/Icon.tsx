@@ -6,13 +6,14 @@ const PATHS = {
   close: <path d="M6 6l12 12M18 6L6 18" />,
   back: <path d="M15 5l-7 7 7 7" />,
   edit: <path d="M4 20h4L19 9l-4-4L4 16z" />,
+  delete: <path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.5 11v5M13.5 11v5" />,
   minus: <path d="M5 12h14" />,
   plus: <path d="M12 5v14M5 12h14" />,
 };
 export type IconName = keyof typeof PATHS;
 export const ICON_NAMES = Object.keys(PATHS) as IconName[];
 
-const STROKED: ReadonlySet<IconName> = new Set(['close', 'back', 'edit', 'minus', 'plus']);
+const STROKED: ReadonlySet<IconName> = new Set(['close', 'back', 'edit', 'delete', 'minus', 'plus']);
 
 export function Icon({name, size = 20}: {name: IconName; size?: number}) {
   const paint = STROKED.has(name)

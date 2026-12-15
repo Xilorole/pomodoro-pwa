@@ -9,9 +9,17 @@ import {READY_SEC} from '../core/timer';
 import s from './EditScreen.module.css';
 import {Layout} from './Layout';
 
-type Props = {title: string; initial: Preset; now: number; onSave: (preset: Preset) => void; onBack: () => void};
+type Props = {
+  title: string;
+  initial: Preset;
+  now: number;
+  onSave: (preset: Preset) => void;
+  onBack: () => void;
+  /** 新規作成では、まだ消すものがないので渡さない */
+  onDelete?: () => void;
+};
 
-export function EditScreen({title, initial, now, onSave, onBack}: Props) {
+export function EditScreen({title, initial, now, onSave, onBack, onDelete}: Props) {
   const [draft, setDraft] = useState(initial);
   const total = totalSec(draft);
   const stepper = (field: PlanField) => ({
@@ -26,6 +34,7 @@ export function EditScreen({title, initial, now, onSave, onBack}: Props) {
       <header className={s.header}>
         <IconButton icon="back" label="Back" onClick={onBack} />
         <h1>{title}</h1>
+        {onDelete && <IconButton icon="delete" label="Delete" tone="danger" onClick={onDelete} />}
       </header>
       <input
         className={s.name} value={draft.name} maxLength={24} placeholder="Name" aria-label="Name" autoComplete="off"

@@ -14,7 +14,7 @@ import {StopDialog} from './StopDialog';
 
 export default {title: 'Screens'};
 
-const homeActions = {onSelect: fn(), onEdit: fn(), onDelete: fn(), onNew: fn(), onStart: fn()};
+const homeActions = {onSelect: fn(), onEdit: fn(), onNew: fn(), onStart: fn()};
 export const Home: StoryObj = {
   render: function Render() {
     const [selected, setSelected] = useState(0);
@@ -22,11 +22,11 @@ export const Home: StoryObj = {
   },
 };
 export const HomeDeleted: StoryObj = {
-  render: () => <HomeScreen presets={PRESETS} selected={1} now={NOW} toast={{message: 'Deleted', action: {label: 'Undo', run: fn()}}} {...homeActions} />,
+  render: () => <HomeScreen presets={PRESETS.slice(1)} selected={0} removed={{index: 0, preset: PRESETS[0]}} now={NOW} toast={{message: 'Deleted', action: {label: 'Undo', run: fn()}}} {...homeActions} />,
 };
 export const HomeEmpty: StoryObj = {render: () => <HomeScreen presets={[]} selected={0} now={NOW} {...homeActions} />};
 
-export const Edit: StoryObj = {render: () => <EditScreen title="Edit" initial={PRESETS[0]} now={NOW} onSave={fn()} onBack={fn()} />};
+export const Edit: StoryObj = {render: () => <EditScreen title="Edit" initial={PRESETS[0]} now={NOW} onSave={fn()} onBack={fn()} onDelete={fn()} />};
 export const New: StoryObj = {render: () => <EditScreen title="New" initial={NEW_PRESET} now={NOW} onSave={fn()} onBack={fn()} />};
 
 const run = (timer: Timer): StoryObj => ({

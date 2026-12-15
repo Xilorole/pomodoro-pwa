@@ -1,4 +1,4 @@
-import {useRef, type Ref} from 'react';
+import type {Ref} from 'react';
 import {duration, planText} from '../core/format';
 import {segmentsOf, totalSec, type Preset} from '../core/plan';
 import {IconButton} from './IconButton';
@@ -10,27 +10,13 @@ type Props = {
   selected: boolean;
   onSelect: () => void;
   onEdit: () => void;
-  /** 0.6 秒の長押し */
-  onDelete: () => void;
   ref?: Ref<HTMLDivElement>;
 };
 
-export function PresetRow({preset, selected, onSelect, onEdit, onDelete, ref}: Props) {
-  const timer = useRef<number>(undefined);
-  const fired = useRef(false);
-  const cancel = () => clearTimeout(timer.current);
-  const press = () => {
-    fired.current = false;
-    timer.current = window.setTimeout(() => { fired.current = true; onDelete(); }, 600);
-  };
+export function PresetRow({preset, selected, onSelect, onEdit, ref}: Props) {
   return (
     <div ref={ref} className={`${s.row} ${selected ? s.selected : ''}`}>
-      <button
-        type="button" className={s.pick} aria-pressed={selected}
-        onPointerDown={press} onPointerUp={cancel} onPointerCancel={cancel} onPointerLeave={cancel}
-        onContextMenu={e => e.preventDefault()}
-        onClick={() => { if (!fired.current) onSelect(); fired.current = false; }}
-      >
+      <button type="button" className={s.pick} aria-pressed={selected} onClick={onSelect}>
         <span className={s.top}>
           <span className={s.name}>{preset.name}</span>
           <span className={s.total}>{duration(totalSec(preset))}</span>

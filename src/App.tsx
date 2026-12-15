@@ -4,13 +4,13 @@ import {NEW_PRESET, segmentsOf, type Preset, type Segment} from './core/plan';
 import {phasesOf} from './core/timer';
 import {keepAwake, playCue} from './device';
 import {EditScreen} from './screens/EditScreen';
-import {HomeScreen} from './screens/HomeScreen';
+import {HomeScreen, type Removed} from './screens/HomeScreen';
 import {RunScreen} from './screens/RunScreen';
 import {StopDialog} from './screens/StopDialog';
 import {saveLibrary, type Library} from './storage';
 import {useTimer} from './useTimer';
 
-type Screen = {name: 'home'} | {name: 'edit'; index: number | null} | {name: 'run'; segments: Segment[]};
+type Screen = {name: 'home'; removed?: Removed} | {name: 'edit'; index: number | null} | {name: 'run'; segments: Segment[]};
 
 export function App({initial, notice}: {initial: Library; notice?: string}) {
   const [library, setLibrary] = useState(initial);
@@ -28,11 +28,10 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
 
   const home = () => setScreen({name: 'home'});
   const remove = (index: number) => {
-    navigator.vibrate?.(30);
     const rest = presets.filter((_, i) => i !== index);
-    const next = index < selected ? selected - 1 : selected;
-    setLibrary({presets: rest, selected: Math.max(0, Math.min(next, rest.length - 1))});
-    setToast({message: 'Deleted', action: {label: 'Undo', run: () => { setLibrary(library); setToast(undefined); }}});
+    setLibrary({presets: rest, selected: Math.max(0, Math.min(index, rest.length - 1))});
+    setScreen({name: 'home', removed: {index, preset: presets[index]}});
+    setToast({message: 'Deleted', action: {label: 'Undo', run: () => { setLibrary(library); setToast(undefined); home(); }}});
   };
   const save = (index: number | null, preset: Preset) => {
     setLibrary(index === null
@@ -51,6 +50,7 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
         <EditScreen
           title={index === null ? 'New' : 'Edit'} initial={index === null ? NEW_PRESET : presets[index]} now={now}
           onSave={p => save(index, p)} onBack={home}
+          onDelete={index === null ? undefined : () => remove(index)}
         />
       );
     }
@@ -58,11 +58,10 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
       return (
         <HomeScreen
           presets={presets} selected={selected} now={now}
-          toast={toast}
+          removed={screen.removed} toast={toast}
           onSelect={index => setLibrary({presets, selected: index})}
           onEdit={index => setScreen({name: 'edit', index})}
           onNew={() => setScreen({name: 'edit', index: null})}
-          onDelete={remove}
           onStart={() => { playCue('count'); setScreen({name: 'run', segments: segmentsOf(presets[selected])}); }}
         />
       );

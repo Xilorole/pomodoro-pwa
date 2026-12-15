@@ -5,3 +5,5 @@
 .overlay:hover { background: #00000080; }
 .bare { color: var(--dim); }
 .bare:hover:enabled { color: var(--ink); }
+.danger { background: var(--alert-surface); color: var(--alert); }
+.danger:hover:enabled { background: var(--alert-surface-hover); }

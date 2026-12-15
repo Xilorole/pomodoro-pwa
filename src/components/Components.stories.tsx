@@ -15,7 +15,7 @@ import {Toast} from './Toast';
 const padded: Decorator = Story => <div style={{display: 'grid', gap: 16, maxWidth: 480, padding: 16}}><Story /></div>;
 export default {title: 'Components', decorators: [padded]};
 
-const rowActions = {onSelect: fn(), onEdit: fn(), onDelete: fn()};
+const rowActions = {onSelect: fn(), onEdit: fn()};
 export const PresetRows: StoryObj = {
   render: () => <>
     <PresetRow preset={PRESETS[0]} selected {...rowActions} />

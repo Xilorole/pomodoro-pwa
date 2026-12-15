@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0d10">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Interval Timer</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -67,9 +68,10 @@ input::-webkit-inner-spin-button{-webkit-appearance:none;display:none}
 #msg.err,#note{color:#ff5470}
 #start{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:448px;min-height:52px;font-size:1.125rem;font-weight:700;color:var(--w);border:1px solid var(--w);background:color-mix(in srgb,var(--w) 14%,var(--bg))}
 #start:hover{background:color-mix(in srgb,var(--w) 26%,var(--bg))}
-#run{position:fixed;inset:0;background:color-mix(in srgb,var(--c) 22%,#000)}
-#run[data-k=w]{--c:var(--w)}#run[data-k=r]{--c:var(--r)}#run[data-k=p]{--c:var(--p)}#run[data-k=done]{--c:var(--done)}
-#fill{position:absolute;inset:0;background:var(--c);transform-origin:left}
+#run{position:fixed;inset:0;background:var(--d)}
+/* --d は --c を黒に 22% 混ぜた色 (減った部分) */
+#run[data-k=w]{--c:var(--w);--d:#072717}#run[data-k=r]{--c:var(--r);--d:#332807}#run[data-k=p]{--c:var(--p);--d:#101316}#run[data-k=done]{--c:var(--done);--d:#0d1d36}
+#fill{position:absolute;top:0;bottom:0;left:0;width:100%;background:var(--c)}
 .pill{color:#fff;font-weight:700;font-size:.875rem;letter-spacing:.1em;font-variant-numeric:tabular-nums}
 #hud{position:absolute;top:max(16px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center}
 #time:not(:empty)::before{content:" · "}
@@ -250,6 +252,7 @@ function beep(hz, sec, delay = 0) {
 const acquireLock = () => navigator.wakeLock?.request('screen').then(l => lock = l, e => console.error(e));
 
 // ---- タイマー本体 (終了時刻の絶対値で数えるので、描画が止まってもずれない) ----
+// (拡大縮小の transform は端末の GPU 描画で縞が出たので、幅で縮める)
 // 色の面は左から右へ縮み、減った部分は同じ色の暗いトーンで見える。区間が変わったら即切り替え
 let T;
 function enter() {
@@ -273,7 +276,7 @@ function tick() {
     } else beep(s.kind === 'w' ? 1175 : 660, .4);
   }
   if (!done && sec <= 3 && (sec * 1e3 < s.ms || s.kind === 'p') && sec !== T.lastBeep) { T.lastBeep = sec; beep(880, .12); }
-  $('fill').style.transform = `scaleX(${done ? 1 : left / s.ms})`;
+  $('fill').style.width = `${(done ? 1 : left / s.ms) * 100}%`;
   if (done) return;
   if (mmss(sec) !== T.shown) $('time').textContent = T.shown = mmss(sec);
   if (T.i) T.bars[T.i - 1].style.width = (1 - left / s.ms) * 100 + '%';

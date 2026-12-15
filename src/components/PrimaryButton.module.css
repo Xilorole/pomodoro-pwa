@@ -3,9 +3,8 @@
   width: 100%;
   min-height: 52px;
   border-radius: var(--radius);
-  background: var(--fill);
-  color: #fff;
+  border: 1px solid var(--outline);
   letter-spacing: calc(var(--tracking) * 2);
   text-transform: uppercase;
 }
-.button:hover:enabled { background: var(--fill-hover); }
+.button:hover:enabled { border-color: var(--outline-hover); }

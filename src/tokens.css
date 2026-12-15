@@ -8,8 +8,8 @@
   --surface-hover: #2f3134;
   --field: #171a1c;
   --selected: #13161a; /* 選択中の行と READY の背景 */
-  --fill: #4b5563;
-  --fill-hover: #5b6573;
+  --outline: #4b5563;
+  --outline-hover: #5b6573;
   --work: #1fb26b;
   --work-dark: #072717;
   --rest: #e6b422;

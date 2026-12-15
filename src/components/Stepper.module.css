@@ -1,0 +1,7 @@
+.row { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.label { flex: 1; font-size: var(--text-s); font-weight: var(--weight-strong); letter-spacing: var(--tracking); text-transform: uppercase; }
+.work { color: var(--work); }
+.rest { color: var(--rest); }
+.neutral { color: var(--dim); }
+.value { width: 72px; text-align: center; font-size: var(--text-xl); font-weight: var(--weight-strong); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.value small { display: block; color: var(--dim); font-size: 0.6875rem; letter-spacing: calc(var(--tracking) * 2); }

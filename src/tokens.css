@@ -1,0 +1,29 @@
+/* デザインの値はここだけで決める。Storybook の Controls はこのファイルを読んで作られる */
+:root {
+  --bg: #0b0d10;
+  --ink: #e8ecef;
+  --dim: #8b96a0;
+  --line: #2a2f36;
+  --surface: #1e2022;
+  --surface-hover: #2f3134;
+  --field: #171a1c;
+  --fill: #4b5563;
+  --fill-hover: #5b6573;
+  --on-fill-dim: #d3d9df;
+  --work: #1fb26b;
+  --work-dark: #072717;
+  --rest: #e6b422;
+  --rest-dark: #332807;
+  --ready-dark: #101316;
+  --done: #3b82f6;
+  --radius: 8px;
+  --row-gap: 4px;
+  --bar-height: 4px;
+  --bar-gap: 2px;
+  --tracking: 0.1em;
+  --text-s: 0.8125rem;
+  --text-m: 1rem;
+  --text-l: 1.25rem;
+  --text-xl: 1.625rem;
+  --weight-strong: 700;
+}

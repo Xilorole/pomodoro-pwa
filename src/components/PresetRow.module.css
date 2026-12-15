@@ -1,0 +1,19 @@
+.row { border-radius: var(--radius); color: var(--dim); }
+.selected { background: var(--fill); color: #fff; }
+.pick { display: block; width: 100%; padding: 12px 16px; text-align: left; }
+.pick:hover { color: #fff; }
+.top { display: flex; align-items: baseline; gap: 12px; }
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--weight-strong);
+  letter-spacing: var(--tracking);
+  text-transform: uppercase;
+}
+.total, .plan { font-size: var(--text-s); font-variant-numeric: tabular-nums; }
+.plan { display: block; letter-spacing: var(--tracking); }
+.selected .total, .selected .plan { color: var(--on-fill-dim); }
+.more { display: flex; align-items: center; gap: 12px; padding: 0 8px 8px 16px; }

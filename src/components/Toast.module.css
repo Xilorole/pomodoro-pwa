@@ -1,0 +1,2 @@
+.toast { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 4px 4px 4px 16px; border-radius: var(--radius); background: var(--surface); font-size: var(--text-s); }
+.toast button { min-height: 40px; padding: 0 14px; border-radius: var(--radius); background: var(--surface-hover); font-weight: var(--weight-strong); letter-spacing: var(--tracking); text-transform: uppercase; }

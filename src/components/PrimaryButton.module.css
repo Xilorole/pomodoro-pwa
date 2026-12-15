@@ -1,0 +1,12 @@
+.button {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: #fff;
+  font-weight: var(--weight-strong);
+  letter-spacing: calc(var(--tracking) * 2);
+  text-transform: uppercase;
+}
+.button:hover:enabled { background: var(--fill-hover); }

@@ -1,0 +1,19 @@
+@import './tokens.css';
+
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--text-m)/1.5 'IBM Plex Sans JP', 'Noto Sans JP', system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+button, input { font: inherit; color: inherit; border: 0; }
+button { padding: 0; background: none; cursor: pointer; touch-action: manipulation; }
+button:disabled { opacity: 0.35; cursor: default; }
+input { -webkit-user-select: text; user-select: text; }
+svg { display: block; margin: auto; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

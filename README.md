@@ -1,11 +1,23 @@
 # インターバルタイマー (PWA)
 
-ビルド不要の静的ファイルだけで動きます (`index.html` / `sw.js` / `manifest.webmanifest` / `icons/`)。
+Vite + React + TypeScript で作っています。
+
+```
+npm install
+npm run storybook   # 部品と画面を http://localhost:6006 で見る
+npm run dev         # アプリを動かす
+npm test            # 計算とタイマーのテスト
+npm run build       # 型を確認して dist/ に出力する
+```
+
+- `src/core/`: プランの計算とタイマー (画面や時刻に依存しない関数)
+- `src/components/`、`src/screens/`: 部品と画面。props だけで表示が決まる
+- `src/tokens.css`: 色、角丸、字間、文字の大きさ。Storybook の Controls の「Tokens」で試し、決まった値をここに書く
 
 ## 使い方
 
 - ホームにはプリセット一覧、終了時刻、START だけを置いています。行をタップして選び、START で始めます。
-- 選んだ行の鉛筆ボタンで、作業・休憩・サイクルを ± で変えます。`+ NEW` で新しいプリセットを作ります。
+- 選んだ行の鉛筆ボタンで、名前を付け、作業・休憩・サイクルを ± で変えます。`+ NEW` で新しいプリセットを作ります。
 - 行を長押しすると削除します。直後に「UNDO」で戻せます。
 - プランは「作業 → 休憩」の繰り返しで、最後の休憩は省きます。
 - プリセットはこの端末の localStorage に保存します。
@@ -23,6 +35,4 @@ https://<user>.github.io/<repo>/?plan=w25,r5&x=4
 
 ## GitHub Pages へのデプロイ
 
-1. このフォルダを GitHub リポジトリに push する
-2. Settings → Pages → Branch を `main` / `(root)` にして保存する
-3. 表示された URL をスマホで開き、ホーム画面に追加する
+`main` に push すると、GitHub Actions がテストとビルドをして公開します。リポジトリの Settings → Pages → Source は「GitHub Actions」にしておきます。

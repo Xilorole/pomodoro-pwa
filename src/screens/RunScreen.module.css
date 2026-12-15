@@ -1,0 +1,11 @@
+.run { position: fixed; inset: 0; background: var(--dark); color: #fff; font-size: var(--text-s); font-weight: var(--weight-strong); letter-spacing: var(--tracking); font-variant-numeric: tabular-nums; }
+.ready { --color: var(--fill); --dark: var(--ready-dark); }
+.work { --color: var(--work); --dark: var(--work-dark); }
+.rest { --color: var(--rest); --dark: var(--rest-dark); }
+.done { --color: var(--done); --dark: var(--done); }
+.fill { position: absolute; inset: 0 auto 0 0; background: var(--color); }
+.status { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 0; right: 0; text-align: center; text-transform: uppercase; }
+.stop { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; }
+.foot { position: absolute; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.controls { display: flex; gap: 8px; }
+.progress { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 420px; }

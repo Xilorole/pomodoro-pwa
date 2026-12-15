@@ -1,0 +1,7 @@
+.button { flex: none; width: 48px; height: 48px; }
+.square { border-radius: var(--radius); }
+.round { border-radius: 50%; }
+.plain { background: var(--surface); }
+.plain:hover:enabled { background: var(--surface-hover); }
+.overlay { background: #00000059; color: #fff; }
+.overlay:hover { background: #00000080; }

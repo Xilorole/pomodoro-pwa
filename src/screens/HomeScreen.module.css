@@ -1,0 +1,12 @@
+.list { display: flex; flex-direction: column; gap: var(--row-gap); }
+.add { min-height: 52px; padding: 0 16px; text-align: left; color: var(--dim); font-size: var(--text-s); font-weight: var(--weight-strong); letter-spacing: var(--tracking); text-transform: uppercase; }
+.add:hover { color: #fff; }
+.toast { margin-bottom: 12px; }
+.end { margin-bottom: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.end b { display: block; font-size: var(--text-l); font-weight: var(--weight-strong); letter-spacing: var(--tracking); text-transform: uppercase; }
+.end small { color: var(--dim); font-size: var(--text-s); }
+.grow { position: fixed; z-index: 1; background: var(--fill); animation: grow 0.3s ease-out forwards; }
+@keyframes grow {
+  from { inset: var(--from); border-radius: var(--radius); }
+  to { inset: 0; border-radius: 0; }
+}

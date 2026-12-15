@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Interval Timer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;700&display=swap">
+<style>
+:root{--w:#1fb26b;--r:#e6b422;--done:#3b82f6;--p:#4b5563;--bg:#0b0d10;--ink:#e8ecef;--dim:#8b96a0;--line:#2a2f36}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.7 "IBM Plex Sans JP","Noto Sans JP",system-ui,sans-serif;letter-spacing:.02em}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:1rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0}
+#help-btn{min-width:40px;padding:0;border-radius:624.9375rem;color:var(--dim)}
+dialog{max-width:420px;padding:24px;border:1px solid var(--line);border-radius:8px;background:#14181c;color:var(--ink)}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:1rem;margin:0 0 8px}
+main{max-width:480px;margin:0 auto;padding:max(24px,env(safe-area-inset-top)) 16px 32px}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--line);background:none}
+button{cursor:pointer;border:0;background:#ffffff14}
+button:hover{background:#ffffff26}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+small{font-size:.875rem;color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+#cycle{border:1px solid var(--line);border-radius:8px;padding:8px}
+#cycle .row{margin:8px 0 0}
+#blocks{display:flex;flex-direction:column;gap:8px}
+.b{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:8px;background:#ffffff0d}
+.b input{width:3ch;box-sizing:content-box;min-height:48px;padding:0 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:right;font-size:1.75rem;line-height:1.1;font-weight:500;font-variant-numeric:tabular-nums;color:var(--w)}
+.b input:focus{border-bottom-color:currentColor}
+.b[data-k=r] input{color:var(--r)}
+.lab{display:flex;flex-direction:column;gap:4px}
+.lab button{min-height:28px;padding:0 10px;font-size:.875rem;letter-spacing:.1em;text-align:left}
+.kind{padding:0 10px;font-size:.875rem;line-height:28px;letter-spacing:.1em}
+.b[data-k=w] .kind{color:var(--w)}
+.b[data-k=r] .kind{color:var(--r)}
+.b>button:last-child{margin-left:auto}
+#rep{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:16px}
+#down{display:block;margin:8px auto;color:var(--dim)}
+#result{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+#strip{flex:1;display:flex;gap:2px;height:5px;transition:opacity .2s}
+#strip i{border-radius:3px;background:var(--w)}
+#strip i.r{background:var(--r)}
+#strip.stale{opacity:.35}
+#presets{flex-direction:column;align-items:stretch}
+[data-spec]{display:flex;flex-direction:column;gap:8px;padding:10px 16px;line-height:1.4;text-align:left}
+.ph{display:flex;justify-content:space-between;align-items:baseline}
+.ph small{color:var(--dim);font-variant-numeric:tabular-nums}
+.mini{display:flex;gap:1px;height:4px}
+.mini i{border-radius:2px;background:color-mix(in srgb,var(--w) 45%,var(--bg))}
+.mini i.r{background:color-mix(in srgb,var(--r) 45%,var(--bg))}
+#presets{margin:0}
+main{padding-bottom:104px}
+main h2{font-size:.875rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:0 0 8px}
+hr{border:0;border-top:1px solid var(--line);margin:24px 0}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input::-webkit-inner-spin-button{-webkit-appearance:none;display:none}
+#x{width:5em;text-align:right}
+#msg,#note{margin:8px 0;color:var(--dim)}
+#msg{flex:none;margin:0;white-space:nowrap}
+#msg.err,#note{color:#ff5470}
+#start{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));width:calc(100% - 32px);max-width:448px;min-height:52px;font-size:1.125rem;font-weight:700;color:var(--w);border:1px solid var(--w);background:color-mix(in srgb,var(--w) 14%,var(--bg))}
+#start:hover{background:color-mix(in srgb,var(--w) 26%,var(--bg))}
+#run{position:fixed;inset:0;background:color-mix(in srgb,var(--c) 22%,#000)}
+#run[data-k=w]{--c:var(--w)}#run[data-k=r]{--c:var(--r)}#run[data-k=p]{--c:var(--p)}#run[data-k=done]{--c:var(--done)}
+#fill{position:absolute;inset:0;background:var(--c);transform-origin:left}
+.pill{color:#fff;font-weight:700;font-size:.875rem;letter-spacing:.1em;font-variant-numeric:tabular-nums}
+#hud{position:absolute;top:max(16px,env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center}
+#time:not(:empty)::before{content:" · "}
+#foot{position:absolute;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:16px}
+#run button{background:#00000059;color:#fff;min-width:48px;padding:0}
+#run button:hover{background:#00000080}
+#run svg{display:block;margin:auto}
+#stop{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px}
+#prog{display:flex;align-items:center;gap:8px;width:100%;max-width:420px}
+#bar{display:flex;gap:2px;flex:1;height:4px}
+#bar i{background:#0000004d;border-radius:2px;overflow:hidden;min-width:2px}
+#bar b{display:block;height:100%;width:0;background:#fff}
+</style>
+
+<main id="setup">
+  <header><h1>Interval Timer</h1><button id="help-btn" aria-label="How to use">?</button></header>
+  <h2>Plan</h2>
+  <section id="cycle">
+    <div id="blocks"></div>
+    <div class="row"><button data-add="w">+ Work</button><button data-add="r">+ Rest</button></div>
+  </section>
+  <div id="rep"><input id="x" type="number" min="1" max="99" inputmode="numeric"><span id="cl">Cycles</span></div>
+  <svg id="down" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6M6 11l6 6 6-6"/></svg>
+  <div id="result"><div id="strip"></div><span id="msg"></span></div>
+  <p id="note"></p>
+  <hr>
+  <h2>Presets</h2>
+  <div class="row" id="presets">
+    <button data-spec="w25,r5" data-x="4">Pomodoro 25/5 ×4</button>
+    <button data-spec="w30s,r10s" data-x="8">Intervals 30s/10s ×8</button>
+  </div>
+  <button id="start">Start</button>
+</main>
+
+<dialog id="help">
+  <h2>使い方</h2>
+  <p>ブロックを積んで1サイクルを作り、Cycles で繰り返します。数字を直接入力し (3桁まで)、min / sec の文字を押すと単位が切り替わります。Work / Rest は、追加するボタンで決まります。下の帯は、全サイクルをつなげた結果です (幅は時間の平方根)。</p>
+  <p>Start を押すと3秒の準備のあとに始まります。各区間の終了3秒前と切り替え時に音が鳴り、動いている間は画面を消さないようにします。</p>
+  <p>設定は URL に自動で入ります。そのURLをブックマークや共有すると、同じ設定で開けます。<br>
+    <code>?plan=w25,r5&amp;x=4</code><br>
+    <small>w=WORK、r=REST。数字は分、s を付けると秒 (例 w30s)。x は繰り返し回数。</small></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+
+<div id="run" hidden>
+  <div id="fill"></div>
+  <button id="stop"></button>
+  <div id="hud"><span class="pill"><span id="kind"></span><span id="time"></span></span></div>
+  <div id="foot">
+    <span id="ctrls"><button id="back"></button> <button id="pause"></button> <button id="next"></button></span>
+    <span class="pill" id="prog"><span id="count"></span><span id="bar"></span></span>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const NAME = {w: 'WORK', r: 'REST', p: 'READY', done: 'DONE'};
+const mmss = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+const token = s => s.kind + (s.ms % 6e4 ? s.ms / 1e3 + 's' : s.ms / 6e4);
+
+// "w25,r5" → [{kind, ms}]。不正なら Error
+function parseOne(spec) {
+  return spec.split(',').map(t => {
+    const m = /^([wr])(\d+)([ms]?)$/.exec(t.trim().toLowerCase());
+    if (!m) throw Error(`"${t}" is not valid (e.g. w25, r5, w30s)`);
+    const ms = +m[2] * (m[3] === 's' ? 1e3 : 6e4);
+    if (!ms || ms > 864e5) throw Error(`"${t}": use 1 sec – 24 h`);
+    return {kind: m[1], ms};
+  });
+}
+
+// ---- 設定画面: URL > localStorage > 既定値 ----
+let one, x;
+const q = new URLSearchParams(location.search);
+try {
+  one = parseOne(q.get('plan') ?? localStorage.plan ?? 'w25,r5');
+  x = +(q.get('x') ?? localStorage.x ?? 4);
+} catch (e) {
+  one = parseOne('w25,r5'); x = 4; $('note').textContent = `URL ignored: ${e.message}`;
+}
+$('x').value = x;
+
+function check() {
+  $('cl').textContent = x === 1 ? 'Cycle' : 'Cycles';
+  const err = !one.length ? 'Add at least one block'
+    : !Number.isInteger(x) || x < 1 || x > 99 ? 'Cycles must be 1–99'
+    : one.length * x > 200 ? 'Max 200 blocks in total' : '';
+  const total = one.reduce((a, s) => a + s.ms, 0) * x / 1e3;
+  $('msg').textContent = err ? `⚠ ${err}` : `${one.length * x} blocks · ${mmss(total)} total`;
+  $('msg').className = err ? 'err' : '';
+  if (err) { clearTimeout(stripTimer); return err; }
+  localStorage.plan = one.map(token).join(','); localStorage.x = x;
+  history.replaceState(null, '', `?plan=${localStorage.plan}&x=${x}`);
+  if (location.search !== lastSig) { lastSig = location.search; $('strip').classList.add('stale'); clearTimeout(stripTimer); stripTimer = setTimeout(drawStrip, 600); }
+  return '';
+}
+
+// 1サイクル分を縦に並べる
+const isSec = s => s.ms % 6e4 !== 0 || s.ms < 6e4;
+const clampMs = ms => Math.min(864e5, Math.max(1e3, ms));
+// 編集が止まって0.6秒たってから、全サイクルをつなげた結果を帯で見せる。幅は √秒 にして、短い区間が潰れないようにする
+let lastSig, stripTimer;
+const band = segs => segs.map(s => Object.assign(document.createElement('i'), {className: s.kind, style: `flex:${Math.sqrt(s.ms / 1e3)}`}));
+function drawStrip() {
+  const segs = Array.from({length: x}, () => one).flat();
+  $('strip').style.gap = segs.length > 40 ? '0' : '2px';
+  $('strip').replaceChildren(...band(segs));
+  $('strip').classList.remove('stale');
+}
+function render() {
+  $('blocks').replaceChildren(...one.map((s, i) => {
+    const d = Object.assign(document.createElement('div'), {className: 'b'});
+    d.dataset.k = s.kind; d.dataset.i = i;
+    const sec = isSec(s);
+    d.innerHTML = `<input type="number" min="1" max="999" value="${sec ? s.ms / 1e3 : s.ms / 6e4}" aria-label="duration">
+      <span class="lab"><button data-a="u">${sec ? 'sec' : 'min'}</button><span class="kind">${NAME[s.kind]}</span></span>
+      <button data-a="d" aria-label="delete">✕</button>`;
+    return d;
+  }));
+  check();
+}
+const num = el => Math.min(999, +el.value);  // 入力欄は3桁まで
+const unitOf = b => b.querySelector('[data-a=u]').textContent === 'sec' ? 1e3 : 6e4;
+$('blocks').onclick = e => {
+  const t = e.target.closest('[data-a]');
+  if (!t) return;
+  const b = t.closest('.b'), i = +b.dataset.i;
+  if (t.dataset.a === 'u') one[i].ms = clampMs(num(b.querySelector('input')) * (unitOf(b) === 1e3 ? 6e4 : 1e3));
+  else one.splice(i, 1);
+  render();
+};
+// 入力中は並び替えずに合計だけ更新し、確定したら行を整える
+$('blocks').oninput = e => {
+  const b = e.target.closest('.b');
+  one[b.dataset.i].ms = clampMs(num(e.target) * unitOf(b));
+  check();
+};
+$('blocks').onchange = render;
+document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
+  one.push({kind: b.dataset.add, ms: b.dataset.add === 'w' ? 15e5 : 3e5}); render();
+  $('blocks').lastElementChild.querySelector('input').focus();
+});
+document.querySelectorAll('[data-spec]').forEach(b => {
+  const cycle = parseOne(b.dataset.spec), segs = Array.from({length: +b.dataset.x}, () => cycle).flat();
+  const mk = (tag, props) => Object.assign(document.createElement(tag), props);
+  const head = mk('span', {className: 'ph'}), mini = mk('span', {className: 'mini'});
+  head.append(mk('span', {textContent: b.textContent}), mk('small', {textContent: mmss(segs.reduce((a, s) => a + s.ms, 0) / 1e3)}));
+  mini.append(...band(segs));
+  b.replaceChildren(head, mini);
+  b.onclick = () => { one = parseOne(b.dataset.spec); $('x').value = x = +b.dataset.x; render(); };
+});
+$('help-btn').onclick = () => $('help').showModal();
+$('x').oninput = () => { x = +$('x').value; check(); };
+render(); drawStrip();
+
+// ---- 操作ボタンのアイコン ----
+const ICON = {
+  pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  play: '<path d="M8 5v14l11-7z"/>',
+  next: '<path d="M5 5v14l9-7zM16 5h3v14h-3z"/>',
+  prev: '<path d="M19 5v14l-9-7zM5 5h3v14H5z"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+};
+const icon = (id, name, label) => {
+  $(id).innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">${ICON[name]}</svg>`;
+  $(id).setAttribute('aria-label', label);
+};
+icon('back', 'prev', 'Previous'); icon('next', 'next', 'Next'); icon('stop', 'close', 'Close');
+
+// ---- 音 / 画面常時表示 ----
+let ctx, lock;
+function beep(hz, sec, delay = 0) {
+  const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.value = hz;
+  g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(1e-4, t + sec);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + sec);
+}
+const acquireLock = () => navigator.wakeLock?.request('screen').then(l => lock = l, e => console.error(e));
+
+// ---- タイマー本体 (終了時刻の絶対値で数えるので、描画が止まってもずれない) ----
+// 色の面は左から右へ縮み、減った部分は同じ色の暗いトーンで見える。区間が変わったら即切り替え
+let T;
+function enter() {
+  const s = T.tl[T.i], n = T.tl.length - 2;
+  $('run').dataset.k = s.kind; $('kind').textContent = NAME[s.kind];
+  $('count').textContent = `${Math.min(T.i, n)}/${n}`; T.shown = '';
+  T.bars.forEach((b, k) => { if (k < T.i - 1) b.style.width = '100%'; else if (k >= T.i) b.style.width = '0%'; });
+  $('ctrls').hidden = s.kind === 'done';
+}
+function tick() {
+  if (T.paused) return;
+  const now = performance.now();
+  let moved = false;
+  while (T.end <= now) { T.end += T.tl[++T.i].ms; T.lastBeep = 0; moved = true; }
+  const s = T.tl[T.i], done = s.kind === 'done', left = T.end - now, sec = Math.ceil(left / 1e3);
+  if (moved) {
+    enter();
+    if (done) {
+      [0, .25, .5].forEach(d => beep(1175, .15, d)); lock?.release();
+      $('time').textContent = '';
+    } else beep(s.kind === 'w' ? 1175 : 660, .4);
+  }
+  if (!done && sec <= 3 && (sec * 1e3 < s.ms || s.kind === 'p') && sec !== T.lastBeep) { T.lastBeep = sec; beep(880, .12); }
+  $('fill').style.transform = `scaleX(${done ? 1 : left / s.ms})`;
+  if (done) return;
+  if (mmss(sec) !== T.shown) $('time').textContent = T.shown = mmss(sec);
+  if (T.i) T.bars[T.i - 1].style.width = (1 - left / s.ms) * 100 + '%';
+}
+$('start').onclick = () => {
+  if (check()) return;
+  ctx ??= new AudioContext(); ctx.resume();
+  const segs = Array.from({length: x}, () => one).flat();
+  const tl = [{kind: 'p', ms: 3000}, ...segs, {kind: 'done', ms: Infinity}];
+  $('bar').replaceChildren(...segs.map(s => Object.assign(document.createElement('i'), {style: `flex:${s.ms}`, innerHTML: '<b></b>'})));
+  T = {tl, i: 0, end: performance.now() + 3000, paused: false, lastBeep: 0,
+       bars: [...$('bar').querySelectorAll('b')], timer: setInterval(tick, 50)};
+  $('setup').hidden = true; $('run').hidden = false;
+  icon('pause', 'pause', 'Pause');
+  acquireLock(); enter(); tick();
+};
+$('pause').onclick = () => {
+  const now = performance.now();
+  if (T.paused) T.end = now + T.left; else T.left = T.end - now;
+  T.paused = !T.paused; T.paused ? icon('pause', 'play', 'Resume') : icon('pause', 'pause', 'Pause');
+};
+// 区間 i へ移る (終了時刻を今にして、tick に i まで進めさせる)
+function jump(i) {
+  T.paused = false; icon('pause', 'pause', 'Pause');
+  T.i = i - 1; T.end = performance.now(); tick();
+}
+$('next').onclick = () => jump(T.i + 1);
+$('back').onclick = () => jump(Math.max(T.i ? 1 : 0, T.i - 1));
+$('stop').onclick = () => {
+  if (T.tl[T.i].kind !== 'done' && !confirm('Stop the timer?')) return;
+  clearInterval(T.timer); T = null; lock?.release();
+  $('run').hidden = true; $('setup').hidden = false;
+};
+document.onvisibilitychange = () => { if (!document.hidden && T) { acquireLock(); tick(); } };
+
+navigator.serviceWorker?.register('sw.js').catch(console.error);
+</script>

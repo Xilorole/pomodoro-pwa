@@ -1,7 +1,7 @@
 import {useRef, useState, type CSSProperties} from 'react';
 import {PresetRow} from '../components/PresetRow';
 import {PrimaryButton} from '../components/PrimaryButton';
-import {Toast} from '../components/Toast';
+import {Toast, type ToastContent} from '../components/Toast';
 import {clock, duration} from '../core/format';
 import {totalSec, type Preset} from '../core/plan';
 import {READY_SEC} from '../core/timer';
@@ -12,7 +12,7 @@ type Props = {
   presets: Preset[];
   selected: number;
   now: number;
-  toast?: {message: string; onUndo?: () => void};
+  toast?: ToastContent;
   onSelect: (index: number) => void;
   onEdit: (index: number) => void;
   onDelete: (index: number) => void;

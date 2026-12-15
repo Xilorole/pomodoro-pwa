@@ -7,23 +7,35 @@
   --surface: #1e2022;
   --surface-hover: #2f3134;
   --field: #171a1c;
+  --selected: #13161a; /* 選択中の行と READY の背景 */
   --fill: #4b5563;
   --fill-hover: #5b6573;
-  --on-fill-dim: #d3d9df;
   --work: #1fb26b;
   --work-dark: #072717;
   --rest: #e6b422;
   --rest-dark: #332807;
-  --ready-dark: #101316;
   --done: #3b82f6;
+  --track: #ffffff4d;
   --radius: 8px;
   --row-gap: 4px;
-  --bar-height: 4px;
+  /* 構成のバーは ExtraLight の線と同じ細さ、実行中の進捗バーは離れて見るので太め */
+  --plan-bar-height: 1px;
+  --progress-bar-height: 4px;
   --bar-gap: 2px;
-  --tracking: 0.1em;
+  /* 日本語は Plex Mono にないので、Plex Sans JP で出す */
+  --font: 'IBM Plex Mono', 'IBM Plex Sans JP', ui-monospace, monospace;
+  /* 基準は ExtraLight (200)。強弱は太さでなく大きさで付ける。小さい文字だけ、読めるように Light (300) にする */
+  --weight: 200;
+  --weight-small: 300;
+  --dot-size: 16px;
+  --bounce-height: 26vh;
+  --open-time: 0.45s;
+  --scrim: #000000b3; /* 停止の警告で画面を覆う黒 */
+  --alert: #e0685e;
+  --cover-time: 0.15s;
+  --band-time: 0.3s;
+  --tracking: 0.04em;
   --text-s: 0.8125rem;
-  --text-m: 1rem;
+  --text-m: 1rem; /* 入力欄がこれより小さいと、iPhone で拡大される */
   --text-l: 1.25rem;
-  --text-xl: 1.625rem;
-  --weight-strong: 700;
 }

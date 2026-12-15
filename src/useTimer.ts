@@ -15,11 +15,13 @@ export function useTimer(phases: Phase[], onCue: (cue: Cue) => void) {
     if (cue) onCue(cue);
   };
   const done = snapshot.timer.status === 'done';
+  // READY の間は、点がぶつかる瞬間に音を合わせるため、細かく確かめる
+  const interval = snapshot.timer.status !== 'done' && snapshot.timer.index === 0 ? 10 : 50;
   useEffect(() => {
     if (done) return;
-    const id = setInterval(() => update((t, now) => advance(phases, t, now)), 50);
+    const id = setInterval(() => update((t, now) => advance(phases, t, now)), interval);
     return () => clearInterval(id);
-  }, [done]); // phases と onCue は、実行中に変わらない
+  }, [done, interval]); // phases と onCue は、実行中に変わらない
   return {
     ...snapshot,
     togglePause: () => update(togglePause),

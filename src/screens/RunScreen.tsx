@@ -1,3 +1,4 @@
+import {BouncingDot} from '../components/BouncingDot';
 import {IconButton} from '../components/IconButton';
 import {SegmentBar} from '../components/SegmentBar';
 import {mmss} from '../core/format';
@@ -10,11 +11,11 @@ type Props = Snapshot & {
   onTogglePause: () => void;
   onPrev: () => void;
   onNext: () => void;
-  onStop: () => void;
+  onClose: () => void;
 };
 
-// 区間が変わったら色は即切り替える。減った部分は、同じ色の暗いトーンで見える
-export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, onStop}: Props) {
+// READY の次だけ点が広がり、ほかの区間は即切り替える。減った部分は、同じ色の暗いトーンで見える
+export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, onClose}: Props) {
   const done = timer.status === 'done';
   const phase = done ? null : phasesOf(segments)[timer.index];
   const left = done ? 0 : leftMs(timer, now);
@@ -22,11 +23,17 @@ export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, 
   const index = done ? segments.length : timer.index; // 0 は READY
   const paused = timer.status === 'paused';
   return (
-    <div className={`${s.run} ${s[phase?.kind ?? 'done']}`}>
-      {/* 幅で縮める (transform の拡大縮小は、端末の GPU 描画で縞が出た) */}
-      <div className={s.fill} style={{width: `${leftRatio * 100}%`}} />
+    <div className={s.run}>
+      {phase?.kind === 'ready' ? (
+        <BouncingDot elapsedMs={phase.sec * 1e3 - left} paused={paused} />
+      ) : (
+        <div className={`${s.color} ${s[phase?.kind ?? 'done']}`}>
+          {/* 幅で縮める (transform の拡大縮小は、端末の GPU 描画で縞が出た) */}
+          <div className={s.fill} style={{width: `${leftRatio * 100}%`}} />
+        </div>
+      )}
       <div className={s.status}>{phase ? `${phase.kind} · ${mmss(Math.ceil(left / 1e3))}` : 'Done'}</div>
-      <div className={s.stop}><IconButton icon="close" label="Stop" tone="overlay" onClick={onStop} /></div>
+      <div className={s.close}><IconButton icon="close" label="Stop" tone="overlay" onClick={onClose} /></div>
       <div className={s.foot}>
         {!done && (
           <div className={s.controls}>

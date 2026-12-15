@@ -52,9 +52,9 @@ export const Buttons: StoryObj = {
       {ICON_NAMES.map(n => <IconButton key={n} icon={n} label={n} />)}
     </div>
     <div style={{display: 'flex', flexWrap: 'wrap', gap: 8, padding: 16, background: 'var(--work)'}}>
-      {ICON_NAMES.map(n => <IconButton key={n} icon={n} label={n} tone="overlay" shape="round" />)}
+      {ICON_NAMES.map(n => <IconButton key={n} icon={n} label={n} tone="overlay" />)}
     </div>
   </>,
 };
 
-export const Toasts: StoryObj = {render: () => <><Toast message="Deleted" onUndo={fn()} /><Toast message="URL ignored" /></>};
+export const Toasts: StoryObj = {render: () => <><Toast message="Deleted" action={{label: 'Undo', run: fn()}} /><Toast message="URL ignored" /></>};

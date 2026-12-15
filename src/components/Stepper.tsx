@@ -37,7 +37,7 @@ function HoldButton({icon, label, disabled, onStep}: {icon: 'minus' | 'plus'; la
   const release = () => setHeld(false);
   return (
     <IconButton
-      icon={icon} label={label} shape="round" disabled={disabled}
+      icon={icon} label={label} tone="bare" disabled={disabled}
       onPointerDown={() => { onStep(); setHeld(true); }}
       onPointerUp={release} onPointerLeave={release} onPointerCancel={release}
       onContextMenu={e => e.preventDefault()}

@@ -1,8 +1,10 @@
 import s from './Toast.module.css';
 
-export const Toast = ({message, onUndo}: {message: string; onUndo?: () => void}) => (
+export type ToastContent = {message: string; action?: {label: string; run: () => void}};
+
+export const Toast = ({message, action}: ToastContent) => (
   <div className={s.toast} role="status">
     <span>{message}</span>
-    {onUndo && <button type="button" onClick={onUndo}>Undo</button>}
+    {action && <button type="button" onClick={action.run}>{action.label}</button>}
   </div>
 );

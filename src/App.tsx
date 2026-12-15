@@ -1,20 +1,21 @@
 import {useEffect, useState} from 'react';
+import type {ToastContent} from './components/Toast';
 import {NEW_PRESET, segmentsOf, type Preset, type Segment} from './core/plan';
 import {phasesOf} from './core/timer';
 import {keepAwake, playCue} from './device';
 import {EditScreen} from './screens/EditScreen';
 import {HomeScreen} from './screens/HomeScreen';
 import {RunScreen} from './screens/RunScreen';
+import {StopDialog} from './screens/StopDialog';
 import {saveLibrary, type Library} from './storage';
 import {useTimer} from './useTimer';
 
 type Screen = {name: 'home'} | {name: 'edit'; index: number | null} | {name: 'run'; segments: Segment[]};
-type ToastState = {message: string; restore?: Library};
 
 export function App({initial, notice}: {initial: Library; notice?: string}) {
   const [library, setLibrary] = useState(initial);
   const [screen, setScreen] = useState<Screen>({name: 'home'});
-  const [toast, setToast] = useState<ToastState | undefined>(notice ? {message: notice} : undefined);
+  const [toast, setToast] = useState<ToastContent | undefined>(notice ? {message: notice} : undefined);
   const now = useNow(15_000);
   const {presets, selected} = library;
 
@@ -31,7 +32,7 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
     const rest = presets.filter((_, i) => i !== index);
     const next = index < selected ? selected - 1 : selected;
     setLibrary({presets: rest, selected: Math.max(0, Math.min(next, rest.length - 1))});
-    setToast({message: 'Deleted', restore: library});
+    setToast({message: 'Deleted', action: {label: 'Undo', run: () => { setLibrary(library); setToast(undefined); }}});
   };
   const save = (index: number | null, preset: Preset) => {
     setLibrary(index === null
@@ -40,6 +41,7 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
     setToast(undefined); // 編集後に UNDO すると、編集まで戻ってしまう
     home();
   };
+
 
   switch (screen.name) {
     case 'run':
@@ -53,12 +55,11 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
         />
       );
     }
-    case 'home': {
-      const restore = toast?.restore;
+    case 'home':
       return (
         <HomeScreen
           presets={presets} selected={selected} now={now}
-          toast={toast && {message: toast.message, onUndo: restore && (() => { setLibrary(restore); setToast(undefined); })}}
+          toast={toast}
           onSelect={index => setLibrary({presets, selected: index})}
           onEdit={index => setScreen({name: 'edit', index})}
           onNew={() => setScreen({name: 'edit', index: null})}
@@ -66,20 +67,25 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
           onStart={() => { playCue('count'); setScreen({name: 'run', segments: segmentsOf(presets[selected])}); }}
         />
       );
-    }
   }
 }
 
-function Run({segments, onExit}: {segments: Segment[]; onExit: () => void}) {
+export function Run({segments, onExit}: {segments: Segment[]; onExit: () => void}) {
   const [phases] = useState(() => phasesOf(segments));
   const {timer, now, togglePause, prev, next} = useTimer(phases, playCue);
+  const [stopping, setStopping] = useState(false);
   const done = timer.status === 'done';
   useEffect(() => done ? undefined : keepAwake(), [done]);
+  // READY と DONE では失うものがないので、警告せずに閉じる
+  const index = done ? 0 : timer.index;
   return (
-    <RunScreen
-      segments={segments} timer={timer} now={now} onTogglePause={togglePause} onPrev={prev} onNext={next}
-      onStop={() => { if (done || confirm('Stop the timer?')) onExit(); }}
-    />
+    <>
+      <RunScreen
+        segments={segments} timer={timer} now={now} onTogglePause={togglePause} onPrev={prev} onNext={next}
+        onClose={() => index ? setStopping(true) : onExit()}
+      />
+      {stopping && index > 0 && <StopDialog onStop={onExit} onKeepGoing={() => setStopping(false)} />}
+    </>
   );
 }
 

@@ -1,0 +1,15 @@
+.dot, .floor { position: absolute; top: 50%; left: 50%; }
+.dot {
+  width: var(--dot-size);
+  height: var(--dot-size);
+  margin: calc(var(--dot-size) / -2);
+  border-radius: 50%;
+  background: var(--work);
+  animation: bounce 1s infinite;
+}
+.floor { width: 96px; height: 1px; margin: calc(var(--dot-size) / 2) -48px; background: var(--line); }
+/* 上りと下りの曲線は、どちらも放物線と同じ形 */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }
+  50% { transform: translateY(calc(var(--bounce-height) * -1)); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+}

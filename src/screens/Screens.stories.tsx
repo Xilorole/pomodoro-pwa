@@ -1,18 +1,23 @@
 import type {StoryObj} from '@storybook/react-vite';
+import {useState} from 'react';
 import {fn} from 'storybook/test';
+import {Run} from '../App';
+import {PrimaryButton} from '../components/PrimaryButton';
 import {NEW_PRESET, segmentsOf} from '../core/plan';
 import type {Timer} from '../core/timer';
+import {playCue, unlockAudio} from '../device';
 import {NOW, PRESETS} from '../storyData';
 import {EditScreen} from './EditScreen';
 import {HomeScreen} from './HomeScreen';
 import {RunScreen} from './RunScreen';
+import {StopDialog} from './StopDialog';
 
 export default {title: 'Screens'};
 
 const homeActions = {onSelect: fn(), onEdit: fn(), onDelete: fn(), onNew: fn(), onStart: fn()};
 export const Home: StoryObj = {render: () => <HomeScreen presets={PRESETS} selected={0} now={NOW} {...homeActions} />};
 export const HomeDeleted: StoryObj = {
-  render: () => <HomeScreen presets={PRESETS} selected={1} now={NOW} toast={{message: 'Deleted', onUndo: fn()}} {...homeActions} />,
+  render: () => <HomeScreen presets={PRESETS} selected={1} now={NOW} toast={{message: 'Deleted', action: {label: 'Undo', run: fn()}}} {...homeActions} />,
 };
 export const HomeEmpty: StoryObj = {render: () => <HomeScreen presets={[]} selected={0} now={NOW} {...homeActions} />};
 
@@ -21,11 +26,26 @@ export const New: StoryObj = {render: () => <EditScreen title="New" initial={NEW
 
 const run = (timer: Timer): StoryObj => ({
   render: () => (
-    <RunScreen segments={segmentsOf(PRESETS[0])} timer={timer} now={NOW} onTogglePause={fn()} onPrev={fn()} onNext={fn()} onStop={fn()} />
+    <RunScreen segments={segmentsOf(PRESETS[0])} timer={timer} now={NOW} onTogglePause={fn()} onPrev={fn()} onNext={fn()} onClose={fn()} />
   ),
 });
+/** 音付きで READY から通して動かす。✕ で最初に戻る */
+export const RunLive: StoryObj = {
+  render: function Render() {
+    const [running, setRunning] = useState(false);
+    return running
+      ? <Run segments={segmentsOf({workSec: 5, restSec: 5, cycles: 2})} onExit={() => setRunning(false)} />
+      : <PrimaryButton onClick={() => { unlockAudio(); playCue('count'); setRunning(true); }}>Play</PrimaryButton>;
+  },
+};
 export const RunReady = run({status: 'running', index: 0, endAt: NOW + 2000});
 export const RunWork = run({status: 'running', index: 3, endAt: NOW + 900_000});
 export const RunRest = run({status: 'running', index: 2, endAt: NOW + 200_000});
 export const RunPaused = run({status: 'paused', index: 3, leftMs: 900_000});
 export const RunDone = run({status: 'done'});
+export const RunStopping: StoryObj = {
+  render: (args, context) => <>
+    {RunWork.render!(args, context)}
+    <StopDialog onStop={fn()} onKeepGoing={fn()} />
+  </>,
+};

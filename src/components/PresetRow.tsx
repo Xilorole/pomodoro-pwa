@@ -40,7 +40,7 @@ export function PresetRow({preset, selected, onSelect, onEdit, onDelete, ref}: P
       {selected && (
         <div className={s.more}>
           <SegmentBar segments={segmentsOf(preset)} />
-          <IconButton icon="edit" label="Edit" tone="overlay" onClick={onEdit} />
+          <IconButton icon="edit" label="Edit" tone="bare" onClick={onEdit} />
         </div>
       )}
     </div>

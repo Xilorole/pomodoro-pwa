@@ -1,0 +1,24 @@
+.dialog { width: 100%; max-width: none; margin: auto 0; padding: 0; border: 0; background: none; color: #fff; }
+.dialog::backdrop { background: var(--scrim); animation: cover var(--cover-time); }
+/* 画面が暗くなったあと、中央の水平線が上下に広がって帯になる。文字がつぶれないように、伸ばさず切り抜く */
+.band {
+  padding: 20px 16px 8px;
+  border: solid var(--line);
+  border-width: 1px 0;
+  background: var(--bg);
+  font-size: var(--text-s);
+  letter-spacing: var(--tracking);
+  text-align: center;
+  text-transform: uppercase;
+  animation: unfold var(--band-time) cubic-bezier(.2,0,0,1) var(--cover-time) backwards;
+}
+.band h2 { margin: 0 0 8px; font: inherit; font-weight: var(--weight-small); }
+.actions { display: grid; grid-template-columns: 1fr 1fr; max-width: 448px; margin: 0 auto; }
+.actions button { height: 48px; color: var(--dim); font-size: inherit; font-weight: var(--weight-small); letter-spacing: inherit; text-transform: inherit; }
+.actions .stop { color: var(--alert); }
+@keyframes cover { from { opacity: 0; } }
+@keyframes unfold {
+  from { clip-path: inset(50% 0); }
+  20% { clip-path: inset(calc(50% - 1px) 0); }
+  to { clip-path: inset(0); }
+}

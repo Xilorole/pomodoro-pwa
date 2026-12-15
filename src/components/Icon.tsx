@@ -16,7 +16,7 @@ const STROKED: ReadonlySet<IconName> = new Set(['close', 'back', 'edit', 'minus'
 
 export function Icon({name, size = 20}: {name: IconName; size?: number}) {
   const paint = STROKED.has(name)
-    ? {fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round'} as const
+    ? {fill: 'none', stroke: 'currentColor', strokeWidth: 1.25, strokeLinecap: 'round', strokeLinejoin: 'round'} as const
     : {fill: 'currentColor'};
   return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" {...paint}>{PATHS[name]}</svg>;
 }

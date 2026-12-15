@@ -6,7 +6,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font: 400 var(--text-m)/1.5 'IBM Plex Sans JP', 'Noto Sans JP', system-ui, sans-serif;
+  font: var(--weight) var(--text-m)/1.5 var(--font);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;

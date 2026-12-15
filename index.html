@@ -48,10 +48,11 @@ small{font-size:.875rem;color:var(--dim)}
 #skip input:checked{border-color:var(--r);background:#ffffff14 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6b422' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/14px no-repeat}
 #down{display:block;margin:8px auto;color:var(--dim)}
 #result{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-#strip{flex:1;display:flex;gap:2px;height:5px;transition:opacity .2s}
+#strip{flex:1;display:flex;gap:2px;height:5px}
+#strip,#msg{transition:opacity .2s}
 #strip i{border-radius:3px;background:var(--w)}
 #strip i.r{background:var(--r)}
-#strip.stale{opacity:.35}
+#result.stale>:not(.err){opacity:.35}
 #presets{flex-direction:column;align-items:stretch}
 [data-spec]{display:flex;flex-direction:column;gap:8px;padding:10px 16px;line-height:1.4;text-align:left}
 .ph{display:flex;justify-content:space-between;align-items:baseline}
@@ -173,12 +174,13 @@ function check() {
   const segs = err ? [] : expand();
   if (!err && !segs.length) err = 'Add a work block';
   const total = segs.reduce((a, s) => a + s.ms, 0) / 1e3;
-  $('msg').textContent = err ? `⚠ ${err}` : `${segs.length} block${segs.length === 1 ? '' : 's'} · ${mmss(total)} total`;
-  $('msg').className = err ? 'err' : '';
-  if (err) { clearTimeout(stripTimer); return err; }
+  if (err) { $('msg').textContent = `⚠ ${err}`; $('msg').className = 'err'; clearTimeout(stripTimer); return err; }
+  label = `${segs.length} block${segs.length === 1 ? '' : 's'} · ${mmss(total)} total`;
   localStorage.plan = one.map(token).join(','); localStorage.x = x; localStorage.skip = +skipLast;
   history.replaceState(null, '', `?plan=${localStorage.plan}&x=${x}&skip=${+skipLast}`);
-  if (location.search !== lastSig) { lastSig = location.search; $('strip').classList.add('stale'); clearTimeout(stripTimer); stripTimer = setTimeout(drawStrip, 600); }
+  // 帯と合計は結果なので、変更後 600ms 待ってから一緒に更新する (待つ間は薄く表示)
+  if (location.search !== lastSig) { lastSig = location.search; $('result').classList.add('stale'); clearTimeout(stripTimer); stripTimer = setTimeout(drawStrip, 600); }
+  else drawStrip();
   return '';
 }
 
@@ -186,13 +188,14 @@ function check() {
 const isSec = s => s.ms % 6e4 !== 0 || s.ms < 6e4;
 const clampMs = ms => Math.min(864e5, Math.max(1e3, ms));
 // 編集が止まって0.6秒たってから、全サイクルをつなげた結果を帯で見せる。幅は √秒 にして、短い区間が潰れないようにする
-let lastSig, stripTimer;
+let lastSig, stripTimer, label;
 const band = segs => segs.map(s => Object.assign(document.createElement('i'), {className: s.kind, style: `flex:${Math.sqrt(s.ms / 1e3)}`}));
 function drawStrip() {
   const segs = expand();
   $('strip').style.gap = segs.length > 40 ? '0' : '2px';
   $('strip').replaceChildren(...band(segs));
-  $('strip').classList.remove('stale');
+  $('msg').textContent = label; $('msg').className = '';
+  $('result').classList.remove('stale');
 }
 function render() {
   $('blocks').replaceChildren(...one.map((s, i) => {

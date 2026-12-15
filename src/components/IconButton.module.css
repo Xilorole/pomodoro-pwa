@@ -1,8 +1,9 @@
 .button { flex: none; width: 48px; height: 48px; border-radius: var(--radius); }
 .plain { background: var(--surface); }
 .plain:hover:enabled { background: var(--surface-hover); }
-.overlay { background: #00000059; color: #fff; }
-.overlay:hover { background: #00000080; }
+.overlay { color: #fff; }
+/* タッチでは、押したあとも hover が残る */
+@media (hover: hover) { .overlay:hover { background: #00000026; } }
 .bare { color: var(--dim); }
 .bare:hover:enabled { color: var(--ink); }
 .danger { background: var(--alert-surface); color: var(--alert); }

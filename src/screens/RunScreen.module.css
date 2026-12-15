@@ -9,7 +9,8 @@
 .rest { --color: var(--rest); --dark: var(--rest-dark); }
 .done { --color: var(--done); --dark: var(--done); }
 .fill { position: absolute; inset: 0 auto 0 0; background: var(--color); }
-.status { position: absolute; top: max(16px, env(safe-area-inset-top)); left: 0; right: 0; text-align: center; text-transform: uppercase; }
+/* 左右のボタン (高さ 48px) と中心をそろえる */
+.status { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 0; right: 0; line-height: 48px; text-align: center; text-transform: uppercase; }
 .close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; }
 .mini { position: absolute; top: max(12px, env(safe-area-inset-top)); left: 12px; }
 .foot { position: absolute; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; gap: 16px; }

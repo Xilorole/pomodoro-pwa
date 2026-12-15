@@ -239,6 +239,33 @@ function beep(hz, sec, delay = 0) {
   g.gain.setValueAtTime(.4, t); g.gain.exponentialRampToValueAtTime(1e-4, t + sec);
   o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + sec);
 }
+// 通知欄 / ロック画面 (Media Session): 無音の音声をループして、OS に「再生中」と認識させる。
+// 区間の経過がシークバーとして出て、一時停止 / 前 / 次を通知から押せる
+const ms = navigator.mediaSession;
+const wav = () => {  // 1 秒の無音 (8bit mono 8kHz)
+  const n = 8000, v = new DataView(new ArrayBuffer(44 + n));
+  const w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  new Uint8Array(v.buffer, 44).fill(128);
+  return URL.createObjectURL(new Blob([v], {type: 'audio/wav'}));
+};
+const silent = Object.assign(new Audio(), {src: wav(), loop: true});
+const playSilent = () => silent.play().catch(console.error);
+function publish(left) {  // left: この区間の残り ms
+  const s = T.tl[T.i];
+  if (s.kind === 'done') return clearNotice();
+  ms.metadata = new MediaMetadata({title: NAME[s.kind], artist: s.kind === 'p' ? 'Get ready' : `${T.i}/${T.tl.length - 2}`, album: 'Interval Timer'});
+  ms.setPositionState({duration: s.ms / 1e3, position: Math.min(s.ms, Math.max(0, s.ms - left)) / 1e3, playbackRate: 1});
+  ms.playbackState = T.paused ? 'paused' : 'playing';
+}
+function clearNotice() { silent.pause(); ms.metadata = null; ms.playbackState = 'none'; }
+const act = f => () => { if (T && T.tl[T.i].kind !== 'done') f(); };
+ms.setActionHandler('play', act(() => T.paused && $('pause').onclick()));
+ms.setActionHandler('pause', act(() => !T.paused && $('pause').onclick()));
+ms.setActionHandler('nexttrack', act(() => $('next').onclick()));
+ms.setActionHandler('previoustrack', act(() => $('back').onclick()));
 const acquireLock = () => navigator.wakeLock?.request('screen').then(l => lock = l, e => console.error(e));
 
 // ---- タイマー本体 (終了時刻の絶対値で数えるので、描画が止まってもずれない) ----
@@ -251,6 +278,7 @@ function enter() {
   $('count').textContent = `${Math.min(T.i, n)}/${n}`; T.shown = '';
   T.bars.forEach((b, k) => { if (k < T.i - 1) b.style.width = '100%'; else if (k >= T.i) b.style.width = '0%'; });
   $('ctrls').hidden = s.kind === 'done';
+  publish(T.end - performance.now());
 }
 function tick() {
   if (T.paused) return;
@@ -276,7 +304,7 @@ let busy;
 $('start').onclick = () => {
   const p = presets[sel];
   if (!p || busy) return;
-  busy = true; ctx ??= new AudioContext(); ctx.resume();
+  busy = true; ctx ??= new AudioContext(); ctx.resume(); playSilent();
   const r = document.querySelector('.pr.on').getBoundingClientRect(), g = $('grow');
   g.style.cssText = `top:${r.top}px;left:${r.left}px;right:${innerWidth - r.right}px;bottom:${innerHeight - r.bottom}px`;
   g.hidden = false; g.offsetWidth;
@@ -297,17 +325,19 @@ $('pause').onclick = () => {
   const now = performance.now();
   if (T.paused) T.end = now + T.left; else T.left = T.end - now;
   T.paused = !T.paused; T.paused ? icon('pause', 'play', 'Resume') : icon('pause', 'pause', 'Pause');
+  T.paused ? silent.pause() : playSilent();
+  publish(T.paused ? T.left : T.end - now);
 };
 // 区間 i へ移る (終了時刻を今にして、tick に i まで進めさせる)
 function jump(i) {
-  T.paused = false; icon('pause', 'pause', 'Pause');
+  T.paused = false; icon('pause', 'pause', 'Pause'); playSilent();
   T.i = i - 1; T.end = performance.now(); tick();
 }
 $('next').onclick = () => jump(T.i + 1);
 $('back').onclick = () => jump(Math.max(T.i ? 1 : 0, T.i - 1));
 $('stop').onclick = () => {
   if (T.tl[T.i].kind !== 'done' && !confirm('Stop the timer?')) return;
-  clearInterval(T.timer); T = null; lock?.release();
+  clearInterval(T.timer); T = null; lock?.release(); clearNotice();
   show('home'); renderHome();
 };
 document.onvisibilitychange = () => { if (document.hidden) return; if (T) { acquireLock(); tick(); } else renderEnd(); };

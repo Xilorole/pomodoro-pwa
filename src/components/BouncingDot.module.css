@@ -5,9 +5,14 @@
   margin: calc(var(--dot-size) / -2);
   border-radius: 50%;
   background: var(--work);
-  animation: bounce 1s infinite;
+  animation: fall 1s both, bounce 1s 1s infinite;
 }
 .floor { width: 96px; height: 1px; margin: calc(var(--dot-size) / 2) -48px; background: var(--line); }
+/* 画面の外から 0.7 秒で落ちる。--bounce-height が 26vh のとき、跳ね返りと同じ重力になる */
+@keyframes fall {
+  0%, 30% { transform: translateY(calc(-50vh - var(--dot-size) / 2)); animation-timing-function: cubic-bezier(0.333, 0, 0.667, 0.333); }
+  100% { transform: translateY(0); }
+}
 /* 上りと下りの曲線は、どちらも放物線と同じ形 */
 @keyframes bounce {
   0%, 100% { transform: translateY(0); animation-timing-function: cubic-bezier(0.333, 0.667, 0.667, 1); }

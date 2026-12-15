@@ -5,7 +5,7 @@ import {Run} from '../App';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {NEW_PRESET, segmentsOf} from '../core/plan';
 import type {Timer} from '../core/timer';
-import {playCue, unlockAudio} from '../device';
+import {unlockAudio} from '../device';
 import {NOW, PRESETS} from '../storyData';
 import {EditScreen} from './EditScreen';
 import {HomeScreen} from './HomeScreen';
@@ -42,7 +42,7 @@ export const RunLive: StoryObj = {
     const [running, setRunning] = useState(false);
     return running
       ? <Run segments={segmentsOf({workSec: 5, restSec: 5, cycles: 2})} onExit={() => setRunning(false)} />
-      : <PrimaryButton onClick={() => { unlockAudio(); playCue('count'); setRunning(true); }}>Play</PrimaryButton>;
+      : <PrimaryButton onClick={() => { unlockAudio(); setRunning(true); }}>Play</PrimaryButton>;
   },
 };
 export const RunReady = run({status: 'running', index: 0, endAt: NOW + 2000});

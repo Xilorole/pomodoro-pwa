@@ -4,7 +4,7 @@ import {parsePlan, segmentsOf, stepPlan, totalSec} from './plan';
 import {advance, cueBetween, phasesOf, skip, startAt, togglePause} from './timer';
 
 const plan = {workSec: 30, restSec: 10, cycles: 2};
-const phases = phasesOf(segmentsOf(plan)); // ready 3, work 30, rest 10, work 30
+const phases = phasesOf(segmentsOf(plan)); // ready 4, work 30, rest 10, work 30
 
 test('最後の休憩を省き、合計が区間の和と一致する', () => {
   expect(segmentsOf(plan).map(s => s.kind)).toEqual(['work', 'rest', 'work']);
@@ -28,9 +28,9 @@ test('表示', () => {
 
 test('時間が飛んでも正しい区間に追いつき、最後は完了する', () => {
   const t = startAt(phases, 0, 0);
-  expect(advance(phases, t, 2999)).toMatchObject({index: 0});
-  expect(advance(phases, t, 35_000)).toEqual({status: 'running', index: 2, endAt: 43_000});
-  expect(advance(phases, t, 73_000)).toEqual({status: 'done'});
+  expect(advance(phases, t, 3999)).toMatchObject({index: 0});
+  expect(advance(phases, t, 35_000)).toEqual({status: 'running', index: 2, endAt: 44_000});
+  expect(advance(phases, t, 74_000)).toEqual({status: 'done'});
 });
 
 test('一時停止中は残りが減らない', () => {
@@ -48,13 +48,12 @@ test('前へは最初の作業で止まり、最後の次は完了', () => {
 test('秒読みは残り 3・2・1 秒に 1 回ずつ、切り替わりと完了にも鳴る', () => {
   const cues = [];
   let prev = {timer: startAt(phases, 0, 0), now: 0};
-  for (let now = 50; now <= 73_000; now += 50) {
+  for (let now = 50; now <= 74_000; now += 50) {
     const next = {timer: advance(phases, prev.timer, now), now};
     const cue = cueBetween(phases, prev, next);
     if (cue) cues.push(cue);
     prev = next;
   }
   const c = 'count';
-  // READY の最初の 1 回 (残り 3 秒) は開始時に鳴らす
-  expect(cues).toEqual([c, c, 'work', c, c, c, 'rest', c, c, c, 'work', c, c, c, 'done']);
+  expect(cues).toEqual([c, c, c, 'work', c, c, c, 'rest', c, c, c, 'work', c, c, c, 'done']);
 });

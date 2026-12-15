@@ -9,7 +9,8 @@ export type Timer =
 export type Cue = 'count' | 'work' | 'rest' | 'done';
 export type Snapshot = {timer: Timer; now: number};
 
-export const READY_SEC = 3;
+// 点が落ちてくる 1 秒と、秒読みの 3 秒
+export const READY_SEC = 4;
 export const phasesOf = (segments: Segment[]): Phase[] => [{kind: 'ready', sec: READY_SEC}, ...segments];
 
 // 区間 index を now から始める。最後の次なら完了

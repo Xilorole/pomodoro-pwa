@@ -61,7 +61,7 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
           onSelect={index => setLibrary({presets, selected: index})}
           onEdit={index => setScreen({name: 'edit', index})}
           onNew={() => setScreen({name: 'edit', index: null})}
-          onStart={() => { playCue('count'); setScreen({name: 'run', segments: segmentsOf(presets[selected])}); }}
+          onStart={() => setScreen({name: 'run', segments: segmentsOf(presets[selected])})}
         />
       );
   }

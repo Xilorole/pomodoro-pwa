@@ -51,6 +51,17 @@ export const RunWork = run({status: 'running', index: 3, endAt: NOW + 900_000});
 export const RunRest = run({status: 'running', index: 2, endAt: NOW + 200_000});
 export const RunPaused = run({status: 'paused', index: 3, leftMs: 900_000});
 export const RunDone = run({status: 'done'});
+/** 小さいウィンドウでの見え方。大きさで表示を減らすので、iframe で本物の大きさにする */
+export const RunSizes: StoryObj = {
+  render: () => (
+    <div style={{display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16}}>
+      {[[320, 240], [240, 120], [200, 50], [100, 100], [60, 60], [60, 200]].flatMap(([width, height]) =>
+        ['work', 'ready', 'done'].map(name => (
+          <iframe key={`${name}${width}x${height}`} title={`${name} ${width}×${height}`} width={width} height={height} style={{border: 0}} src={`iframe.html?id=screens--run-${name}&viewMode=story`} />
+        )))}
+    </div>
+  ),
+};
 export const RunStopping: StoryObj = {
   render: (args, context) => <>
     {RunWork.render!(args, context)}

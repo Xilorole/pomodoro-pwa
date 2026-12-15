@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {useEffect, useEffectEvent, useState} from 'react';
 import type {ToastContent} from './components/Toast';
 import {NEW_PRESET, segmentsOf, type Preset} from './core/plan';
 import {phasesOf, startSession, type Session} from './core/timer';
@@ -97,6 +97,18 @@ export function Run({session: {plan, timer: initial}, onExit}: RunProps) {
     saveSession({plan, timer});
     return clearSession;
   }, [plan, timer]);
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (stopping || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowLeft') prev();
+    else if (e.key === 'ArrowRight') next();
+    // ボタンを選んでいるときの Space は、そのボタンを押す操作
+    else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) togglePause();
+  });
+  useEffect(() => {
+    const listen = (e: KeyboardEvent) => onKey(e);
+    document.addEventListener('keydown', listen);
+    return () => document.removeEventListener('keydown', listen);
+  }, []);
   // READY と DONE では失うものがないので、警告せずに閉じる
   const index = done ? 0 : timer.index;
   return (

@@ -23,7 +23,7 @@ export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, 
   const index = done ? segments.length : timer.index; // 0 は READY
   const paused = timer.status === 'paused';
   return (
-    <div className={s.run}>
+    <div className={`${s.run} ${phase?.kind === 'ready' ? s.ready : ''}`}>
       {phase?.kind === 'ready' ? (
         <BouncingDot elapsedMs={phase.sec * 1e3 - left} paused={paused} />
       ) : (
@@ -32,7 +32,7 @@ export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, 
           <div className={s.fill} style={{width: `${leftRatio * 100}%`}} />
         </div>
       )}
-      <div className={s.status}>{phase ? `${phase.kind} · ${mmss(Math.ceil(left / 1e3))}` : 'Done'}</div>
+      <div className={s.status}>{phase ? <><span>{phase.kind} · </span>{mmss(Math.ceil(left / 1e3))}</> : 'Done'}</div>
       <div className={s.close}><IconButton icon="close" label="Stop" tone="overlay" onClick={onClose} /></div>
       <div className={s.foot}>
         {!done && (
@@ -43,7 +43,7 @@ export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, 
           </div>
         )}
         <div className={s.progress}>
-          <span>{index}/{segments.length}</span>
+          <span className={s.count}>{index}/{segments.length}</span>
           <SegmentBar segments={segments} progress={{index: index - 1, ratio: done ? 1 : 1 - leftRatio}} />
         </div>
       </div>

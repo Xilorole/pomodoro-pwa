@@ -15,7 +15,12 @@ import {StopDialog} from './StopDialog';
 export default {title: 'Screens'};
 
 const homeActions = {onSelect: fn(), onEdit: fn(), onDelete: fn(), onNew: fn(), onStart: fn()};
-export const Home: StoryObj = {render: () => <HomeScreen presets={PRESETS} selected={0} now={NOW} {...homeActions} />};
+export const Home: StoryObj = {
+  render: function Render() {
+    const [selected, setSelected] = useState(0);
+    return <HomeScreen presets={PRESETS} selected={selected} now={NOW} {...homeActions} onSelect={setSelected} />;
+  },
+};
 export const HomeDeleted: StoryObj = {
   render: () => <HomeScreen presets={PRESETS} selected={1} now={NOW} toast={{message: 'Deleted', action: {label: 'Undo', run: fn()}}} {...homeActions} />,
 };

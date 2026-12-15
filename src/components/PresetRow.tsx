@@ -37,12 +37,14 @@ export function PresetRow({preset, selected, onSelect, onEdit, onDelete, ref}: P
         </span>
         <span className={s.plan}>{planText(preset)}</span>
       </button>
-      {selected && (
-        <div className={s.more}>
-          <SegmentBar segments={segmentsOf(preset)} />
-          <IconButton icon="edit" label="Edit" tone="bare" onClick={onEdit} />
+      <div className={s.fold} inert={!selected}>
+        <div className={s.clip}>
+          <div className={s.more}>
+            <SegmentBar segments={segmentsOf(preset)} />
+            <IconButton icon="edit" label="Edit" tone="bare" onClick={onEdit} />
+          </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }

@@ -42,7 +42,6 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
     home();
   };
 
-
   switch (screen.name) {
     case 'run':
       return <Run segments={screen.segments} onExit={home} />;

@@ -20,6 +20,15 @@ type Props = {
   onStart: () => void;
 };
 
+// 行の key。番号を使うと、上の行を削除したときに別の行が開閉して見える
+const keys = new WeakMap<Preset, number>();
+let lastKey = 0;
+const keyOf = (preset: Preset) => {
+  const key = keys.get(preset) ?? ++lastKey;
+  keys.set(preset, key);
+  return key;
+};
+
 export function HomeScreen({presets, selected, now, toast, onSelect, onEdit, onDelete, onNew, onStart}: Props) {
   const row = useRef<HTMLDivElement>(null);
   const [from, setFrom] = useState<string>(); // START で広げる塗りの、最初の位置 (inset)
@@ -42,7 +51,7 @@ export function HomeScreen({presets, selected, now, toast, onSelect, onEdit, onD
       <div className={s.list}>
         {presets.map((p, i) => (
           <PresetRow
-            key={i} ref={i === selected ? row : undefined} preset={p} selected={i === selected}
+            key={keyOf(p)} ref={i === selected ? row : undefined} preset={p} selected={i === selected}
             onSelect={() => onSelect(i)} onEdit={() => onEdit(i)} onDelete={() => onDelete(i)}
           />
         ))}

@@ -9,18 +9,29 @@ export function StopDialog({onStop, onKeepGoing}: Props) {
   useEffect(() => {
     const d = dialog.current!;
     d.showModal();
+    // 終わりの時刻をそろえておくと、逆再生したときに帯、黒の順に消える
+    const effects = d.getAnimations({subtree: true}).map(a => a.effect!);
+    const ends = effects.map(e => Number(e.getComputedTiming().endTime));
+    effects.forEach((e, i) => e.updateTiming({endDelay: Math.max(...ends) - ends[i]}));
     return () => d.close();
   }, []);
+  const keepGoing = () => {
+    const opened = dialog.current!.getAnimations({subtree: true}).filter(a => a.playbackRate > 0);
+    if (!opened.length) return; // もう閉じ始めている
+    opened.forEach(a => a.reverse());
+    // 途中で中断されても、必ず閉じる
+    void Promise.allSettled(opened.map(a => a.finished)).then(onKeepGoing);
+  };
   return (
     <dialog
       ref={dialog} className={s.dialog} aria-labelledby="stop-title"
-      onCancel={onKeepGoing} // Esc と Android の戻る操作
-      onClick={e => { if (e.target === e.currentTarget) onKeepGoing(); }} // 帯の外側
+      onCancel={e => { e.preventDefault(); keepGoing(); }} // Esc と Android の戻る操作
+      onClick={e => { if (e.target === e.currentTarget) keepGoing(); }} // 帯の外側
     >
       <div className={s.band}>
         <h2 id="stop-title">Stop timer?</h2>
         <div className={s.actions}>
-          <button type="button" onClick={onKeepGoing}>Keep going</button>
+          <button type="button" onClick={keepGoing}>Keep going</button>
           <button type="button" className={s.stop} onClick={onStop}>Stop</button>
         </div>
       </div>

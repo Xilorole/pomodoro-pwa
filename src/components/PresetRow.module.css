@@ -1,4 +1,4 @@
-.row { border-radius: var(--radius); color: var(--dim); }
+.row { border-radius: var(--radius); color: var(--dim); transition: background-color var(--fold-time); }
 .selected { background: var(--selected); }
 .pick { display: block; width: 100%; padding: 12px 16px; text-align: left; }
 .top { display: flex; align-items: baseline; gap: 12px; }
@@ -14,4 +14,8 @@
 }
 .total, .plan { font-size: var(--text-s); font-weight: var(--weight-small); font-variant-numeric: tabular-nums; }
 .plan { display: block; letter-spacing: var(--tracking); }
+/* 前の行が閉じ終わってから、選んだ行が開く。押した行の背景だけは、反応が分かるようにすぐ変える */
+.fold { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--fold-time) ease-in-out, visibility var(--fold-time); }
+.selected .fold { grid-template-rows: 1fr; visibility: visible; transition-delay: var(--fold-time); }
+.clip { overflow: hidden; }
 .more { display: flex; align-items: center; gap: 4px; margin-top: -8px; padding: 0 4px 4px 16px; }

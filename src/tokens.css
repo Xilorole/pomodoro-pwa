@@ -11,9 +11,9 @@
   --outline: #4b5563;
   --outline-hover: #5b6573;
   --work: #1fb26b;
-  --work-dark: #072717;
+  --work-dark: #11623b;
   --rest: #e6b422;
-  --rest-dark: #332807;
+  --rest-dark: #7f6313;
   --done: #3b82f6;
   --track: #ffffff4d;
   --radius: 8px;
@@ -27,6 +27,7 @@
   /* 基準は ExtraLight (200)。強弱は太さでなく大きさで付ける。小さい文字だけ、読めるように Light (300) にする */
   --weight: 200;
   --weight-small: 300;
+  --fold-time: 0.18s; /* プリセットの行が閉じる時間。開くのも同じ */
   --dot-size: 16px;
   --bounce-height: 26vh;
   --open-time: 0.45s;

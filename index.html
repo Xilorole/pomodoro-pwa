@@ -104,8 +104,8 @@ input::-webkit-inner-spin-button{-webkit-appearance:none;display:none}
   <hr>
   <h2>Presets</h2>
   <div class="row" id="presets">
-    <button data-spec="w25,r5" data-x="4">Pomodoro 25/5 ×4</button>
-    <button data-spec="w30s,r10s" data-x="8">Intervals 30s/10s ×8</button>
+    <button data-spec="w25,r5" data-x="4" data-skip="1">Pomodoro 25/5 ×4</button>
+    <button data-spec="w30s,r10s" data-x="8" data-skip="1">Intervals 30s/10s ×8</button>
   </div>
   <button id="start">Start</button>
 </main>
@@ -161,9 +161,9 @@ $('x').value = x;
 $('skip').firstChild.checked = skipLast;
 
 // 全サイクルをつなげた実行順。最後が REST なら (スイッチがオンのとき) 省く
-const expand = (cycle = one, n = x) => {
+const expand = (cycle = one, n = x, skip = skipLast) => {
   const all = Array.from({length: n}, () => cycle).flat();
-  return skipLast && all.at(-1)?.kind === 'r' ? all.slice(0, -1) : all;
+  return skip && all.at(-1)?.kind === 'r' ? all.slice(0, -1) : all;
 };
 
 function check() {
@@ -230,24 +230,22 @@ document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
   one.push({kind: b.dataset.add, ms: b.dataset.add === 'w' ? 15e5 : 3e5}); render();
   $('blocks').lastElementChild.querySelector('input').focus();
 });
-// プリセットの表示は、スイッチ (最後の REST を省く) に合わせて作り直す
-const presets = [...document.querySelectorAll('[data-spec]')];
+// プリセットは自分の設定 (最後の REST を省くか) を持ち、スイッチには影響されない。押すとスイッチも合わせる
 const mk = (tag, props) => Object.assign(document.createElement(tag), props);
-function refreshPresets() {
-  presets.forEach(b => {
-    b.dataset.title ??= b.textContent;
-    const segs = expand(parseOne(b.dataset.spec), +b.dataset.x);
-    const head = mk('span', {className: 'ph'}), mini = mk('span', {className: 'mini'});
-    head.append(mk('span', {textContent: b.dataset.title}), mk('small', {textContent: mmss(segs.reduce((a, s) => a + s.ms, 0) / 1e3)}));
-    mini.append(...band(segs));
-    b.replaceChildren(head, mini);
-  });
-}
-presets.forEach(b => b.onclick = () => { one = parseOne(b.dataset.spec); $('x').value = x = +b.dataset.x; render(); });
-refreshPresets();
+document.querySelectorAll('[data-spec]').forEach(b => {
+  const skip = b.dataset.skip === '1', segs = expand(parseOne(b.dataset.spec), +b.dataset.x, skip);
+  const head = mk('span', {className: 'ph'}), mini = mk('span', {className: 'mini'});
+  head.append(mk('span', {textContent: b.textContent}), mk('small', {textContent: mmss(segs.reduce((a, s) => a + s.ms, 0) / 1e3)}));
+  mini.append(...band(segs));
+  b.replaceChildren(head, mini);
+  b.onclick = () => {
+    one = parseOne(b.dataset.spec); $('x').value = x = +b.dataset.x;
+    $('skip').firstChild.checked = skipLast = skip; render();
+  };
+});
 $('help-btn').onclick = () => $('help').showModal();
 $('x').oninput = () => { x = +$('x').value; check(); };
-$('skip').onchange = () => { skipLast = $('skip').firstChild.checked; check(); refreshPresets(); };
+$('skip').onchange = () => { skipLast = $('skip').firstChild.checked; check(); };
 render(); drawStrip();
 
 // ---- 操作ボタンのアイコン ----

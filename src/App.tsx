@@ -4,13 +4,13 @@ import {NEW_PRESET, segmentsOf, type Preset, type Segment} from './core/plan';
 import {phasesOf} from './core/timer';
 import {keepAwake, playCue} from './device';
 import {EditScreen} from './screens/EditScreen';
-import {HomeScreen, type Removed} from './screens/HomeScreen';
+import {HomeScreen, type Arrival} from './screens/HomeScreen';
 import {RunScreen} from './screens/RunScreen';
 import {StopDialog} from './screens/StopDialog';
 import {saveLibrary, type Library} from './storage';
 import {useTimer} from './useTimer';
 
-type Screen = {name: 'home'; removed?: Removed; saved?: number} | {name: 'edit'; index: number | null} | {name: 'run'; segments: Segment[]};
+type Screen = {name: 'home'; arrival?: Arrival} | {name: 'edit'; index: number | null} | {name: 'run'; segments: Segment[]};
 
 export function App({initial, notice}: {initial: Library; notice?: string}) {
   const [library, setLibrary] = useState(initial);
@@ -26,29 +26,29 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
     return () => clearTimeout(id);
   }, [toast]);
 
-  const home = () => setScreen({name: 'home'});
+  const home = (arrival?: Arrival) => setScreen({name: 'home', arrival});
   const remove = (index: number) => {
     const rest = presets.filter((_, i) => i !== index);
     setLibrary({presets: rest, selected: Math.max(0, Math.min(index, rest.length - 1))});
-    setScreen({name: 'home', removed: {index, preset: presets[index]}});
+    home({from: 'delete', index, preset: presets[index]});
     setToast({message: 'Deleted', action: {label: 'Undo', run: () => { setLibrary(library); setToast(undefined); home(); }}});
   };
   const save = (index: number | null, preset: Preset) => {
     const saved = index ?? presets.length;
     setLibrary({presets: index === null ? [...presets, preset] : presets.with(index, preset), selected: saved});
     setToast(undefined); // 編集後に UNDO すると、編集まで戻ってしまう
-    setScreen({name: 'home', saved});
+    home({from: 'save', index: saved});
   };
 
   switch (screen.name) {
     case 'run':
-      return <Run segments={screen.segments} onExit={home} />;
+      return <Run segments={screen.segments} onExit={surface => home({from: 'run', surface})} />;
     case 'edit': {
       const {index} = screen;
       return (
         <EditScreen
           title={index === null ? 'New' : 'Edit'} initial={index === null ? NEW_PRESET : presets[index]} now={now}
-          onSave={p => save(index, p)} onBack={home}
+          onSave={p => save(index, p)} onBack={() => home({from: index === null ? 'new' : 'edit'})}
           onDelete={index === null ? undefined : () => remove(index)}
         />
       );
@@ -57,7 +57,7 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
       return (
         <HomeScreen
           presets={presets} selected={selected} now={now}
-          removed={screen.removed} saved={screen.saved} toast={toast}
+          arrival={screen.arrival} toast={toast}
           onSelect={index => setLibrary({presets, selected: index})}
           onEdit={index => setScreen({name: 'edit', index})}
           onNew={() => setScreen({name: 'edit', index: null})}
@@ -67,7 +67,7 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
   }
 }
 
-export function Run({segments, onExit}: {segments: Segment[]; onExit: () => void}) {
+export function Run({segments, onExit}: {segments: Segment[]; onExit: (surface: 'var(--selected)' | 'var(--done)') => void}) {
   const [phases] = useState(() => phasesOf(segments));
   const {timer, now, togglePause, prev, next} = useTimer(phases, playCue);
   const [stopping, setStopping] = useState(false);
@@ -79,9 +79,9 @@ export function Run({segments, onExit}: {segments: Segment[]; onExit: () => void
     <>
       <RunScreen
         segments={segments} timer={timer} now={now} onTogglePause={togglePause} onPrev={prev} onNext={next}
-        onClose={() => index ? setStopping(true) : onExit()}
+        onClose={() => index ? setStopping(true) : onExit(done ? 'var(--done)' : 'var(--selected)')}
       />
-      {stopping && index > 0 && <StopDialog onStop={onExit} onKeepGoing={() => setStopping(false)} />}
+      {stopping && index > 0 && <StopDialog onStop={() => onExit('var(--selected)')} onKeepGoing={() => setStopping(false)} />}
     </>
   );
 }

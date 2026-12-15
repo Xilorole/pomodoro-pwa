@@ -15,13 +15,26 @@ export function StopDialog({onStop, onKeepGoing}: Props) {
     effects.forEach((e, i) => e.updateTiming({endDelay: Math.max(...ends) - ends[i]}));
     return () => d.close();
   }, []);
-  const keepGoing = () => {
-    const opened = dialog.current!.getAnimations({subtree: true}).filter(a => a.playbackRate > 0);
-    if (!opened.length) return; // もう閉じ始めている
-    opened.forEach(a => a.reverse());
+  const closing = useRef(false);
+  const close = (animate: (opened: Animation[]) => Animation[], then: () => void) => {
+    if (closing.current) return;
+    closing.current = true;
+    const animations = animate(dialog.current!.getAnimations({subtree: true}));
     // 途中で中断されても、必ず閉じる
-    void Promise.allSettled(opened.map(a => a.finished)).then(onKeepGoing);
+    void Promise.allSettled(animations.map(a => a.finished)).then(then);
   };
+  const keepGoing = () => close(opened => {
+    opened.forEach(a => a.reverse());
+    return opened;
+  }, onKeepGoing);
+  // 帯を線に戻しながら、画面をホームの行と同じ色の面にする。ホームはこの面を行へ縮める
+  const stop = () => close(opened => {
+    const band = opened.find(a => (a.effect as KeyframeEffect).pseudoElement === null)!;
+    band.reverse();
+    return [dialog.current!.animate({background: 'var(--selected)', opacity: 1}, {
+      pseudoElement: '::backdrop', duration: Number(band.effect!.getComputedTiming().duration), easing: 'ease-in', fill: 'forwards',
+    })];
+  }, onStop);
   return (
     <dialog
       ref={dialog} className={s.dialog} aria-labelledby="stop-title"
@@ -32,7 +45,7 @@ export function StopDialog({onStop, onKeepGoing}: Props) {
         <h2 id="stop-title">Stop timer?</h2>
         <div className={s.actions}>
           <button type="button" onClick={keepGoing}>Keep going</button>
-          <button type="button" className={s.stop} onClick={onStop}>Stop</button>
+          <button type="button" className={s.stop} onClick={stop}>Stop</button>
         </div>
       </div>
     </dialog>

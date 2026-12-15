@@ -1,10 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
-import {advance, cueBetween, skip, startAt, togglePause, type Cue, type Phase, type Snapshot, type Timer} from './core/timer';
+import {advance, cueBetween, skip, togglePause, type Cue, type Phase, type Snapshot, type Timer} from './core/timer';
 
-export function useTimer(phases: Phase[], onCue: (cue: Cue) => void) {
+export function useTimer(phases: Phase[], initial: Timer, onCue: (cue: Cue) => void) {
   const [snapshot, setSnapshot] = useState<Snapshot>(() => {
     const now = Date.now();
-    return {timer: startAt(phases, 0, now), now};
+    return {timer: advance(phases, initial, now), now};
   });
   const latest = useRef(snapshot);
   const update = (change: (timer: Timer, now: number) => Timer) => {

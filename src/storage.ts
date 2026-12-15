@@ -1,4 +1,5 @@
-import {DEFAULT_PRESETS, FALLBACK_NAME, isValidPlan, parsePlan, samePlan, type Plan, type Preset} from './core/plan';
+import {DEFAULT_PRESETS, FALLBACK_NAME, isValidPlan, parsePlan, samePlan, segmentsOf, type Plan, type Preset} from './core/plan';
+import {advance, phasesOf, type Session} from './core/timer';
 
 export type Library = {presets: Preset[]; selected: number};
 
@@ -40,4 +41,25 @@ export function loadLibrary(search: string): Library & {urlError: boolean} {
   return found >= 0
     ? {presets, selected: found, urlError: false}
     : {presets: [...presets, {...plan, name: nameFor(plan)}], selected: presets.length, urlError: false};
+}
+
+export const saveSession = (session: Session) => localStorage.setItem('session', JSON.stringify(session));
+export const clearSession = () => localStorage.removeItem('session');
+
+/** 実行中に閉じたタイマーを、now まで進めて読む。閉じている間に終わっていれば undefined */
+export function loadSession(now: number): Session | undefined {
+  const json = localStorage.getItem('session');
+  if (json === null) return undefined;
+  try {
+    const {plan, timer} = JSON.parse(json) as Session;
+    if (!isValidPlan(plan) || timer.status === 'done') throw Error('saved session is invalid');
+    const phases = phasesOf(segmentsOf(plan));
+    if (!phases[timer.index] || !Number.isFinite(timer.status === 'running' ? timer.endAt : timer.leftMs)) throw Error('saved session is invalid');
+    const current = advance(phases, timer, now);
+    if (current.status !== 'done') return {plan, timer: current};
+  } catch (e) {
+    console.error(e);
+  }
+  clearSession();
+  return undefined;
 }

@@ -9,7 +9,7 @@ export function unlockAudio() {
 }
 
 function beep(hz: number, sec: number, delay = 0) {
-  if (!ctx) return;
+  if (ctx?.state !== 'running') return; // 止まっている間に予約すると、有効になった瞬間にまとめて鳴る
   const t = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain();
   osc.frequency.value = hz;
   gain.gain.setValueAtTime(0.4, t);

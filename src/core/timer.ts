@@ -1,4 +1,4 @@
-import type {Segment} from './plan';
+import {segmentsOf, type Plan, type Segment} from './plan';
 
 // 終了時刻の絶対値 (ms) で数えるので、描画が止まってもずれない
 export type Phase = Segment | {kind: 'ready'; sec: number};
@@ -8,6 +8,8 @@ export type Timer =
   | {status: 'done'};
 export type Cue = 'count' | 'work' | 'rest' | 'done';
 export type Snapshot = {timer: Timer; now: number};
+/** 実行中のタイマー。これだけあれば、途中から再開できる */
+export type Session = {plan: Plan; timer: Timer};
 
 // 点が落ちてくる 1 秒と、秒読みの 3 秒
 export const READY_SEC = 4;
@@ -16,6 +18,8 @@ export const phasesOf = (segments: Segment[]): Phase[] => [{kind: 'ready', sec: 
 // 区間 index を now から始める。最後の次なら完了
 export const startAt = (phases: Phase[], index: number, now: number): Timer =>
   index < phases.length ? {status: 'running', index, endAt: now + phases[index].sec * 1e3} : {status: 'done'};
+
+export const startSession = (plan: Plan, now: number): Session => ({plan, timer: startAt(phasesOf(segmentsOf(plan)), 0, now)});
 
 // 現在時刻まで進める。スリープで複数の区間をまたいでも追いつく
 export function advance(phases: Phase[], timer: Timer, now: number): Timer {

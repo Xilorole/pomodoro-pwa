@@ -3,15 +3,17 @@ import {createRoot} from 'react-dom/client';
 import {App} from './App';
 import './base.css';
 import {unlockAudio} from './device';
-import {loadLibrary} from './storage';
+import {loadLibrary, loadSession} from './storage';
 
 const {urlError, ...library} = loadLibrary(location.search);
+const session = loadSession(Date.now());
 history.replaceState(null, '', location.pathname);
 document.addEventListener('click', unlockAudio);
+if (session) unlockAudio(); // 操作なしで音を許すブラウザもある。だめなら次のタップで有効になる
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App initial={library} notice={urlError ? 'URL ignored (use ?plan=w25,r5&x=4)' : undefined} />
+    <App initial={library} session={session} notice={urlError ? 'URL ignored (use ?plan=w25,r5&x=4)' : undefined} />
   </StrictMode>,
 );
 

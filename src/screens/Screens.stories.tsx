@@ -4,7 +4,7 @@ import {fn} from 'storybook/test';
 import {Run} from '../App';
 import {PrimaryButton} from '../components/PrimaryButton';
 import {NEW_PRESET, segmentsOf} from '../core/plan';
-import type {Timer} from '../core/timer';
+import {startSession, type Session, type Timer} from '../core/timer';
 import {unlockAudio} from '../device';
 import {NOW, PRESETS} from '../storyData';
 import {EditScreen} from './EditScreen';
@@ -26,6 +26,7 @@ export const HomeDeleted: StoryObj = {
 };
 export const HomeSaved: StoryObj = {render: () => <HomeScreen presets={PRESETS} selected={0} arrival={{from: 'save', index: 0}} now={NOW} {...homeActions} />};
 export const HomeReturning: StoryObj = {render: () => <HomeScreen presets={PRESETS} selected={1} arrival={{from: 'run', surface: 'var(--selected)'}} now={NOW} {...homeActions} />};
+export const HomeStopped: StoryObj = {render: () => <HomeScreen presets={PRESETS} selected={0} now={NOW} onResume={fn()} {...homeActions} />};
 export const HomeEmpty: StoryObj = {render: () => <HomeScreen presets={[]} selected={0} now={NOW} {...homeActions} />};
 
 export const Edit: StoryObj = {render: () => <EditScreen title="Edit" initial={PRESETS[0]} now={NOW} onSave={fn()} onBack={fn()} onDelete={fn()} />};
@@ -39,10 +40,10 @@ const run = (timer: Timer): StoryObj => ({
 /** 音付きで READY から通して動かす。✕ で最初に戻る */
 export const RunLive: StoryObj = {
   render: function Render() {
-    const [running, setRunning] = useState(false);
-    return running
-      ? <Run segments={segmentsOf({workSec: 5, restSec: 5, cycles: 2})} onExit={() => setRunning(false)} />
-      : <PrimaryButton onClick={() => { unlockAudio(); setRunning(true); }}>Play</PrimaryButton>;
+    const [session, setSession] = useState<Session>();
+    return session
+      ? <Run session={session} onExit={() => setSession(undefined)} />
+      : <PrimaryButton onClick={() => { unlockAudio(); setSession(startSession({workSec: 5, restSec: 5, cycles: 2}, Date.now())); }}>Play</PrimaryButton>;
   },
 };
 export const RunReady = run({status: 'running', index: 0, endAt: NOW + 2000});

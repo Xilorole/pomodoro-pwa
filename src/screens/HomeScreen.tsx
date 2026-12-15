@@ -22,6 +22,8 @@ type Props = {
   arrival?: Arrival;
   now: number;
   toast?: ToastContent;
+  /** 途中で止めた直後だけ渡す。止めたタイマーに戻る */
+  onResume?: () => void;
   onSelect: (index: number) => void;
   onEdit: (index: number) => void;
   onNew: () => void;
@@ -36,7 +38,7 @@ const insetOf = (el: HTMLElement) => {
 /** 次の画面へ移る動き。from の位置 (inset) から面を広げ、次の画面の背景色 to になったら then を呼ぶ */
 type Leaving = {from: string; to: 'var(--selected)' | 'var(--bg)'; then: () => void};
 
-export function HomeScreen({presets, selected, arrival, now, toast, onSelect, onEdit, onNew, onStart}: Props) {
+export function HomeScreen({presets, selected, arrival, now, toast, onResume, onSelect, onEdit, onNew, onStart}: Props) {
   const row = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState<Leaving>();
   const preset = presets.at(selected);
@@ -68,6 +70,11 @@ export function HomeScreen({presets, selected, arrival, now, toast, onSelect, on
   ));
   return (
     <Layout footer={<>
+      {onResume && (
+        <div className={s.toast}>
+          <Toast message="Stopped" action={{label: 'Resume', run: () => leave(row.current!, 'var(--selected)', onResume)}} />
+        </div>
+      )}
       {toast && <div className={s.toast}><Toast {...toast} /></div>}
       {preset && (
         <div className={s.end}>

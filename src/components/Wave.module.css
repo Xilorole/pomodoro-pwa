@@ -1,0 +1,12 @@
+.wave { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+/* 進む側は短く、後ろは長く薄れる。頂点に筋が見えないように、濃さを少しずつ変える */
+.wave::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--wave);
+  mask: linear-gradient(to right, #0000, #0003 25%, #0009 45%, #000e 58%, #000 66%, #000d 74%, #0007 85%, #0002 94%, #0000);
+  transform: translateX(-100%);
+  animation: pass var(--wave-time) ease-in-out;
+}
+@keyframes pass { to { transform: translateX(100%); } }

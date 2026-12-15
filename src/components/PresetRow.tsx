@@ -4,16 +4,19 @@ import {segmentsOf, totalSec, type Preset} from '../core/plan';
 import {IconButton} from './IconButton';
 import s from './PresetRow.module.css';
 import {SegmentBar} from './SegmentBar';
+import {Wave} from './Wave';
 
 type Props = {
   preset: Preset;
   selected: boolean;
+  /** 保存した直後 */
+  saved?: boolean;
   onSelect: () => void;
   onEdit: () => void;
   ref?: Ref<HTMLDivElement>;
 };
 
-export function PresetRow({preset, selected, onSelect, onEdit, ref}: Props) {
+export function PresetRow({preset, selected, saved, onSelect, onEdit, ref}: Props) {
   return (
     <div ref={ref} className={`${s.row} ${selected ? s.selected : ''}`}>
       <button type="button" className={s.pick} aria-pressed={selected} onClick={onSelect}>
@@ -31,6 +34,7 @@ export function PresetRow({preset, selected, onSelect, onEdit, ref}: Props) {
           </div>
         </div>
       </div>
+      {saved && <Wave />}
     </div>
   );
 }

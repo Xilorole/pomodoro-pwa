@@ -24,6 +24,7 @@ export const Home: StoryObj = {
 export const HomeDeleted: StoryObj = {
   render: () => <HomeScreen presets={PRESETS.slice(1)} selected={0} removed={{index: 0, preset: PRESETS[0]}} now={NOW} toast={{message: 'Deleted', action: {label: 'Undo', run: fn()}}} {...homeActions} />,
 };
+export const HomeSaved: StoryObj = {render: () => <HomeScreen presets={PRESETS} selected={0} saved={0} now={NOW} {...homeActions} />};
 export const HomeEmpty: StoryObj = {render: () => <HomeScreen presets={[]} selected={0} now={NOW} {...homeActions} />};
 
 export const Edit: StoryObj = {render: () => <EditScreen title="Edit" initial={PRESETS[0]} now={NOW} onSave={fn()} onBack={fn()} onDelete={fn()} />};

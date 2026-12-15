@@ -10,7 +10,7 @@ import {StopDialog} from './screens/StopDialog';
 import {saveLibrary, type Library} from './storage';
 import {useTimer} from './useTimer';
 
-type Screen = {name: 'home'; removed?: Removed} | {name: 'edit'; index: number | null} | {name: 'run'; segments: Segment[]};
+type Screen = {name: 'home'; removed?: Removed; saved?: number} | {name: 'edit'; index: number | null} | {name: 'run'; segments: Segment[]};
 
 export function App({initial, notice}: {initial: Library; notice?: string}) {
   const [library, setLibrary] = useState(initial);
@@ -34,11 +34,10 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
     setToast({message: 'Deleted', action: {label: 'Undo', run: () => { setLibrary(library); setToast(undefined); home(); }}});
   };
   const save = (index: number | null, preset: Preset) => {
-    setLibrary(index === null
-      ? {presets: [...presets, preset], selected: presets.length}
-      : {presets: presets.with(index, preset), selected: index});
+    const saved = index ?? presets.length;
+    setLibrary({presets: index === null ? [...presets, preset] : presets.with(index, preset), selected: saved});
     setToast(undefined); // 編集後に UNDO すると、編集まで戻ってしまう
-    home();
+    setScreen({name: 'home', saved});
   };
 
   switch (screen.name) {
@@ -58,7 +57,7 @@ export function App({initial, notice}: {initial: Library; notice?: string}) {
       return (
         <HomeScreen
           presets={presets} selected={selected} now={now}
-          removed={screen.removed} toast={toast}
+          removed={screen.removed} saved={screen.saved} toast={toast}
           onSelect={index => setLibrary({presets, selected: index})}
           onEdit={index => setScreen({name: 'edit', index})}
           onNew={() => setScreen({name: 'edit', index: null})}

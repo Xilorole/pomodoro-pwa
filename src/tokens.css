@@ -28,6 +28,8 @@
   --weight: 200;
   --weight-small: 300;
   --fold-time: 0.18s; /* プリセットの行が閉じる時間。開くのも同じ */
+  --wave: #1fb26b1f; /* 保存した行を通る波。--work を薄くした色 */
+  --wave-time: 0.9s;
   --dot-size: 16px;
   --bounce-height: 26vh;
   --open-time: 0.45s;

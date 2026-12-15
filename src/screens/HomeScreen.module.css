@@ -14,5 +14,5 @@
 .grow { position: fixed; z-index: 1; background: var(--selected); animation: grow 0.3s ease-out forwards; }
 @keyframes grow {
   from { inset: var(--from); border-radius: var(--radius); }
-  to { inset: 0; border-radius: 0; }
+  to { inset: 0; border-radius: 0; background: var(--to); }
 }

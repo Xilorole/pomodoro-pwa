@@ -56,7 +56,7 @@ export const RunSizes: StoryObj = {
   render: () => (
     <div style={{display: 'flex', flexWrap: 'wrap', gap: 16, padding: 16}}>
       {[[320, 240], [240, 120], [200, 50], [100, 100], [60, 60], [60, 200]].flatMap(([width, height]) =>
-        ['work', 'ready', 'done'].map(name => (
+        ['work', 'ready', 'done', 'paused'].map(name => (
           <iframe key={`${name}${width}x${height}`} title={`${name} ${width}×${height}`} width={width} height={height} style={{border: 0}} src={`iframe.html?id=screens--run-${name}&viewMode=story`} />
         )))}
     </div>

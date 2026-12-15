@@ -16,20 +16,17 @@
 .controls { display: flex; gap: 8px; }
 .progress { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 420px; }
 
-/* 文字とボタンが重なる大きさでは、縮めずに減らす。操作のボタンは、マウスを乗せるか Tab で選んだときだけ、時刻と入れ替える */
+/* 小さいウィンドウでは、色の面と進捗バーだけにする。時刻は、数字が動くと気が散るので出さない。
+   操作のボタンは、マウスを乗せるか Tab で選んだときと、一時停止中だけ出す */
 @media (max-width: 239px), (max-height: 159px) {
-  .status { inset: 0; display: flex; align-items: center; justify-content: center; white-space: pre; }
-  .ready .status, .count { display: none; }
+  .status, .count, .mini, .close { display: none; }
   .foot { inset: 0; justify-content: flex-end; padding: 8px; }
   .close, .controls { position: absolute; inset: 0; align-items: center; justify-content: center; opacity: 0; }
-  .mini, .close { display: none; }
   .done ~ .close { display: flex; }
-  .run:hover :is(.close, .controls), .run:has(:focus-visible) :is(.close, .controls) { opacity: 1; }
-  .run:hover :is(.status, .progress), .run:has(:focus-visible) :is(.status, .progress) { visibility: hidden; }
+  .run:is(:hover, .paused, :has(:focus-visible)) :is(.close, .controls) { opacity: 1; }
+  .run:is(:hover, .paused, :has(:focus-visible)) .progress { visibility: hidden; }
 }
 @media (max-width: 175px) {
   .controls > :not(:nth-child(2)) { display: none; } /* 一時停止だけ残す */
 }
-@media (max-width: 119px) { .status span { display: none; } }
-@media (max-height: 59px) { .progress { display: none; } }
-@media (max-width: 79px), (max-height: 23px) { .status, .progress { display: none; } }
+@media (max-width: 79px), (max-height: 23px) { .progress { display: none; } }

@@ -25,7 +25,7 @@ export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, 
   const index = done ? segments.length : timer.index; // 0 は READY
   const paused = timer.status === 'paused';
   return (
-    <div className={`${s.run} ${phase?.kind === 'ready' ? s.ready : ''}`}>
+    <div className={`${s.run} ${paused ? s.paused : ''}`}>
       {phase?.kind === 'ready' ? (
         <BouncingDot elapsedMs={phase.sec * 1e3 - left} paused={paused} />
       ) : (
@@ -34,7 +34,7 @@ export function RunScreen({segments, timer, now, onTogglePause, onPrev, onNext, 
           <div className={s.fill} style={{width: `${leftRatio * 100}%`}} />
         </div>
       )}
-      <div className={s.status}>{phase ? <><span>{phase.kind} · </span>{mmss(Math.ceil(left / 1e3))}</> : 'Done'}</div>
+      <div className={s.status}>{phase ? `${phase.kind} · ${mmss(Math.ceil(left / 1e3))}` : 'Done'}</div>
       {onMini && !done && <div className={s.mini}><IconButton icon="mini" label="Mini window" tone="overlay" onClick={onMini} /></div>}
       <div className={s.close}><IconButton icon="close" label="Stop" tone="overlay" onClick={onClose} /></div>
       <div className={s.foot}>

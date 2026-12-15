@@ -43,6 +43,8 @@ small{font-size:.875rem;color:var(--dim)}
 .b[data-k=r] .kind{color:var(--r)}
 .b>button:last-child{margin-left:auto}
 #rep{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:16px}
+#skip{margin-right:auto;display:flex;align-items:center;gap:8px;color:var(--dim);font-size:.875rem}
+#skip input{width:18px;min-height:18px;padding:0;accent-color:var(--r)}
 #down{display:block;margin:8px auto;color:var(--dim)}
 #result{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 #strip{flex:1;display:flex;gap:2px;height:5px;transition:opacity .2s}
@@ -93,7 +95,7 @@ input::-webkit-inner-spin-button{-webkit-appearance:none;display:none}
     <div id="blocks"></div>
     <div class="row"><button data-add="w">+ Work</button><button data-add="r">+ Rest</button></div>
   </section>
-  <div id="rep"><input id="x" type="number" min="1" max="99" inputmode="numeric"><span id="cl">Cycles</span></div>
+  <div id="rep"><label id="skip"><input type="checkbox"> Skip last rest</label><input id="x" type="number" min="1" max="99" inputmode="numeric"><span id="cl">Cycles</span></div>
   <svg id="down" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6M6 11l6 6 6-6"/></svg>
   <div id="result"><div id="strip"></div><span id="msg"></span></div>
   <p id="note"></p>
@@ -111,8 +113,8 @@ input::-webkit-inner-spin-button{-webkit-appearance:none;display:none}
   <p>ブロックを積んで1サイクルを作り、Cycles で繰り返します。数字を直接入力し (3桁まで)、min / sec の文字を押すと単位が切り替わります。Work / Rest は、追加するボタンで決まります。下の帯は、全サイクルをつなげた結果です (幅は時間の平方根)。</p>
   <p>Start を押すと3秒の準備のあとに始まります。各区間の終了3秒前と切り替え時に音が鳴り、動いている間は画面を消さないようにします。</p>
   <p>設定は URL に自動で入ります。そのURLをブックマークや共有すると、同じ設定で開けます。<br>
-    <code>?plan=w25,r5&amp;x=4</code><br>
-    <small>w=WORK、r=REST。数字は分、s を付けると秒 (例 w30s)。x は繰り返し回数。</small></p>
+    <code>?plan=w25,r5&amp;x=4&amp;skip=1</code><br>
+    <small>w=WORK、r=REST。数字は分、s を付けると秒 (例 w30s)。x は繰り返し回数。skip=1 は、最後が REST のときその REST を省きます (0 で省かない)。</small></p>
   <form method="dialog"><button>Close</button></form>
 </dialog>
 
@@ -144,27 +146,37 @@ function parseOne(spec) {
 }
 
 // ---- 設定画面: URL > localStorage > 既定値 ----
-let one, x;
+let one, x, skipLast;
 const q = new URLSearchParams(location.search);
 try {
   one = parseOne(q.get('plan') ?? localStorage.plan ?? 'w25,r5');
   x = +(q.get('x') ?? localStorage.x ?? 4);
+  skipLast = (q.get('skip') ?? localStorage.skip ?? '1') !== '0';
 } catch (e) {
-  one = parseOne('w25,r5'); x = 4; $('note').textContent = `URL ignored: ${e.message}`;
+  one = parseOne('w25,r5'); x = 4; skipLast = true; $('note').textContent = `URL ignored: ${e.message}`;
 }
 $('x').value = x;
+$('skip').firstChild.checked = skipLast;
+
+// 全サイクルをつなげた実行順。最後が REST なら (スイッチがオンのとき) 省く
+const expand = (cycle = one, n = x) => {
+  const all = Array.from({length: n}, () => cycle).flat();
+  return skipLast && all.at(-1)?.kind === 'r' ? all.slice(0, -1) : all;
+};
 
 function check() {
   $('cl').textContent = x === 1 ? 'Cycle' : 'Cycles';
-  const err = !one.length ? 'Add at least one block'
+  let err = !one.length ? 'Add at least one block'
     : !Number.isInteger(x) || x < 1 || x > 99 ? 'Cycles must be 1–99'
     : one.length * x > 200 ? 'Max 200 blocks in total' : '';
-  const total = one.reduce((a, s) => a + s.ms, 0) * x / 1e3;
-  $('msg').textContent = err ? `⚠ ${err}` : `${one.length * x} blocks · ${mmss(total)} total`;
+  const segs = err ? [] : expand();
+  if (!err && !segs.length) err = 'Add a work block';
+  const total = segs.reduce((a, s) => a + s.ms, 0) / 1e3;
+  $('msg').textContent = err ? `⚠ ${err}` : `${segs.length} block${segs.length === 1 ? '' : 's'} · ${mmss(total)} total`;
   $('msg').className = err ? 'err' : '';
   if (err) { clearTimeout(stripTimer); return err; }
-  localStorage.plan = one.map(token).join(','); localStorage.x = x;
-  history.replaceState(null, '', `?plan=${localStorage.plan}&x=${x}`);
+  localStorage.plan = one.map(token).join(','); localStorage.x = x; localStorage.skip = +skipLast;
+  history.replaceState(null, '', `?plan=${localStorage.plan}&x=${x}&skip=${+skipLast}`);
   if (location.search !== lastSig) { lastSig = location.search; $('strip').classList.add('stale'); clearTimeout(stripTimer); stripTimer = setTimeout(drawStrip, 600); }
   return '';
 }
@@ -176,7 +188,7 @@ const clampMs = ms => Math.min(864e5, Math.max(1e3, ms));
 let lastSig, stripTimer;
 const band = segs => segs.map(s => Object.assign(document.createElement('i'), {className: s.kind, style: `flex:${Math.sqrt(s.ms / 1e3)}`}));
 function drawStrip() {
-  const segs = Array.from({length: x}, () => one).flat();
+  const segs = expand();
   $('strip').style.gap = segs.length > 40 ? '0' : '2px';
   $('strip').replaceChildren(...band(segs));
   $('strip').classList.remove('stale');
@@ -214,17 +226,24 @@ document.querySelectorAll('[data-add]').forEach(b => b.onclick = () => {
   one.push({kind: b.dataset.add, ms: b.dataset.add === 'w' ? 15e5 : 3e5}); render();
   $('blocks').lastElementChild.querySelector('input').focus();
 });
-document.querySelectorAll('[data-spec]').forEach(b => {
-  const cycle = parseOne(b.dataset.spec), segs = Array.from({length: +b.dataset.x}, () => cycle).flat();
-  const mk = (tag, props) => Object.assign(document.createElement(tag), props);
-  const head = mk('span', {className: 'ph'}), mini = mk('span', {className: 'mini'});
-  head.append(mk('span', {textContent: b.textContent}), mk('small', {textContent: mmss(segs.reduce((a, s) => a + s.ms, 0) / 1e3)}));
-  mini.append(...band(segs));
-  b.replaceChildren(head, mini);
-  b.onclick = () => { one = parseOne(b.dataset.spec); $('x').value = x = +b.dataset.x; render(); };
-});
+// プリセットの表示は、スイッチ (最後の REST を省く) に合わせて作り直す
+const presets = [...document.querySelectorAll('[data-spec]')];
+const mk = (tag, props) => Object.assign(document.createElement(tag), props);
+function refreshPresets() {
+  presets.forEach(b => {
+    b.dataset.title ??= b.textContent;
+    const segs = expand(parseOne(b.dataset.spec), +b.dataset.x);
+    const head = mk('span', {className: 'ph'}), mini = mk('span', {className: 'mini'});
+    head.append(mk('span', {textContent: b.dataset.title}), mk('small', {textContent: mmss(segs.reduce((a, s) => a + s.ms, 0) / 1e3)}));
+    mini.append(...band(segs));
+    b.replaceChildren(head, mini);
+  });
+}
+presets.forEach(b => b.onclick = () => { one = parseOne(b.dataset.spec); $('x').value = x = +b.dataset.x; render(); });
+refreshPresets();
 $('help-btn').onclick = () => $('help').showModal();
 $('x').oninput = () => { x = +$('x').value; check(); };
+$('skip').onchange = () => { skipLast = $('skip').firstChild.checked; check(); refreshPresets(); };
 render(); drawStrip();
 
 // ---- 操作ボタンのアイコン ----
@@ -284,7 +303,7 @@ function tick() {
 $('start').onclick = () => {
   if (check()) return;
   ctx ??= new AudioContext(); ctx.resume();
-  const segs = Array.from({length: x}, () => one).flat();
+  const segs = expand();
   const tl = [{kind: 'p', ms: 3000}, ...segs, {kind: 'done', ms: Infinity}];
   $('bar').replaceChildren(...segs.map(s => Object.assign(document.createElement('i'), {style: `flex:${s.ms}`, innerHTML: '<b></b>'})));
   T = {tl, i: 0, end: performance.now() + 3000, paused: false, lastBeep: 0,
